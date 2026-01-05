@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>六號叔叔說故事 - 社會科神出題測驗 (康軒6上)</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #FF8C00; /* Uncle Six Orange */
+            --secondary-color: #FFFAF0;
+            --text-color: #333;
+            --accent-color: #2E8B57; /* 預設綠色 */
+            --wrong-color: #DC143C;
+            --base-font-size: 18px;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", "Heiti TC", sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            background-image: radial-gradient(#e0e0e0 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 800px;
+            padding: 30px;
+            position: relative;
+        }
+
+        /* --- 頂部功能列 --- */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px dashed #ccc;
+            padding-bottom: 10px;
+        }
+
+        .settings-area label {
+            font-size: 14px;
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            align-items: center;
+        }
+        
+        .settings-area input[type="checkbox"] {
+            margin-right: 5px;
+            transform: scale(1.2);
+        }
+
+        .font-controls button {
+            background: #eee;
+            border: 1px solid #ccc;
+            padding: 5px 10px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .font-controls button.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* --- 主標題 --- */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 28px;
+            letter-spacing: 2px;
+        }
+
+        h2 {
+            color: #555;
+            font-size: 18px;
+            margin-top: 10px;
+        }
+
+        /* --- 模式選擇 --- */
+        .mode-selection {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            margin: 10px;
+            border-radius: 50px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s;
+            box-shadow: 0 4px 0 #cc7000;
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #cc7000;
+        }
+
+        .btn-stage {
+            background-color: #9370DB;
+            box-shadow: 0 4px 0 #6A5ACD;
+        }
+        
+        .btn-review {
+            background-color: #DC143C; /* 紅色 */
+            box-shadow: 0 4px 0 #8B0000;
+        }
+
+        /* 社群按鈕樣式 */
+        .social-links-area {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px dashed #ccc;
+        }
+
+        .btn-social {
+            display: inline-block;
+            margin: 5px;
+            text-decoration: none;
+            font-size: 16px;
+            padding: 10px 20px;
+            border-radius: 50px;
+            color: white;
+            transition: transform 0.1s;
+        }
+        
+        .btn-social:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-yt { background-color: #FF0000; box-shadow: 0 4px 0 #cc0000; }
+        .btn-pod { background-color: #8A2BE2; box-shadow: 0 4px 0 #4B0082; }
+
+        .btn-secondary {
+            background-color: var(--accent-color);
+            box-shadow: 0 4px 0 #1e5c39;
+        }
+
+        .quiz-area {
+            display: none;
+        }
+
+        /* --- 進度條優化 --- */
+        .progress-bar {
+            width: 100%;
+            background-color: #eee;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            height: 12px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--accent-color);
+            width: 0%;
+            transition: width 0.3s, background-color 0.3s;
+        }
+
+        .question-card {
+            background-color: var(--secondary-color);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: var(--base-font-size);
+            line-height: 1.6;
+            font-weight: bold;
+            border: 2px solid #eee;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 600px) {
+            .options-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .option-btn {
+            background-color: white;
+            border: 2px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: calc(var(--base-font-size) * 0.9);
+            position: relative;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary-color);
+            background-color: #fff8e1;
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .option-btn.wrong {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+            opacity: 0.6;
+        }
+
+        .feedback-area {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            font-size: var(--base-font-size);
+            font-weight: bold;
+            animation: popIn 0.3s ease-out;
+        }
+        
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .feedback-correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .feedback-wrong {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .score-board {
+            text-align: center;
+            display: none;
+        }
+
+        .final-score {
+            font-size: 60px;
+            color: var(--primary-color);
+            font-weight: bold;
+            margin: 10px 0;
+            text-shadow: 2px 2px 0px #eee;
+        }
+
+        .review-section {
+            margin-top: 20px; 
+            text-align: left; 
+            background: #fff; 
+            padding: 20px; 
+            border-radius: 10px;
+            border: 2px solid #eee;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .review-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #ccc;
+        }
+        
+        .stage-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+        }
+
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 12px;
+            color: #888;
+        }
+
+        #next-btn {
+            display: none;
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        #combo-display {
+            font-weight: bold;
+            color: #FF8C00;
+            margin-left: 10px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="top-bar">
+        <div class="settings-area">
+            <label>
+                <input type="checkbox" id="sound-toggle" checked>
+                🔊 音效與特效
+            </label>
+        </div>
+        <div class="font-controls">
+            字體：
+            <button onclick="setFontSize('small')">小</button>
+            <button onclick="setFontSize('medium')" class="active">中</button>
+            <button onclick="setFontSize('large')">大</button>
+        </div>
+    </div>
+
+    <header>
+        <h1>六號叔叔說故事</h1>
+        <h2>期末神之複習(魔王版)</h2>
+        <p>測驗範圍：<span id="scope-name">康軒社會6上期末考</span></p>
+    </header>
+
+    <div id="start-screen" class="mode-selection">
+        <h3>🚀 請選擇挑戰模式</h3>
+        <p>準備好挑戰歷史與經濟了嗎?</p>
+        
+        <div style="margin-bottom: 20px;">
+            <button class="btn btn-stage" onclick="startGame(200, true)">🏰 闖關模式 (200題/分段)</button>
+        </div>
+        <hr style="width:50%; margin: 20px auto; border-top: 1px dashed #ccc;">
+        <div>
+            <button class="btn" onclick="startGame(50)">速測 50 題</button>
+            <button class="btn" onclick="startGame(100)">挑戰 100 題</button>
+            <button class="btn" onclick="startGame(200)">全卷 200 題</button>
+        </div>
+
+        <div class="social-links-area">
+            <p style="font-size: 14px; color: #666; margin-bottom: 10px;">關注六號叔叔：</p>
+            <a href="https://youtu.be/b0aYyoPLA3o" target="_blank" class="btn btn-social btn-yt" style="font-size: 14px; padding: 8px 16px;">📺 YouTube</a>
+            <a href="https://open.spotify.com/show/4ms9zXF8yKaXJGyMXebW1C" target="_blank" class="btn btn-social btn-pod" style="font-size: 14px; padding: 8px 16px;">🎙️ Podcast</a>
+        </div>
+    </div>
+
+    <div id="stage-modal" class="stage-modal">
+        <h2 style="color: #FFD700; font-size: 40px;">🎉 關卡完成！</h2>
+        <p style="font-size: 24px;">休息一下，喝口水吧！</p>
+        <div style="font-size: 80px;">☕</div>
+        <button class="btn" onclick="continueStage()">繼續下一關</button>
+    </div>
+
+    <div id="quiz-area" class="quiz-area">
+        <div class="progress-bar">
+            <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom: 10px; font-size: 14px; color: #666;">
+            <span>
+                <span id="mode-badge" style="background:var(--primary-color); color:white; padding:2px 6px; border-radius:4px; font-size:12px; display:none;">闖關中</span>
+                <span id="combo-display">🔥 連對 0 題！</span>
+            </span>
+            <span>題數：<span id="current-question-num">1</span> / <span id="total-question-num">100</span></span>
+        </div>
+        
+        <div id="question-card" class="question-card">
+            題目載入中...
+        </div>
+
+        <div id="options-grid" class="options-grid">
+            </div>
+
+        <div id="feedback" class="feedback-area"></div>
+        <button id="next-btn" class="btn btn-secondary" onclick="nextQuestion()">下一題</button>
+    </div>
+
+    <div id="results-screen" class="score-board">
+        <h3>🏁 測驗結束！</h3>
+        <p>你的得分是：</p>
+        <div id="final-score" class="final-score">0</div>
+        <p id="comment">評語載入中...</p>
+        
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 20px 0;">
+            <button id="review-wrong-btn" class="btn btn-review" onclick="startReviewMode()" style="display:none;">🎯 只複習錯題</button>
+            <button class="btn" onclick="location.reload()">🔄 回到首頁重新開始</button>
+        </div>
+
+        <div style="margin: 20px 0; border-top: 1px dashed #ccc; padding-top: 20px;">
+            <p>更多精彩內容請關注：</p>
+            <a href="https://youtu.be/b0aYyoPLA3o" target="_blank" class="btn btn-social btn-yt">📺 六號叔叔 YouTube</a>
+            <a href="https://open.spotify.com/show/4ms9zXF8yKaXJGyMXebW1C" target="_blank" class="btn btn-social btn-pod">🎙️ 收聽 Podcast</a>
+        </div>
+
+        <div id="review-area" class="review-section" style="display:none;">
+            <h4 style="color:var(--wrong-color); border-bottom: 2px solid var(--wrong-color); padding-bottom:10px;">📖 錯題解析列表</h4>
+            <div id="review-list"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Generated by 社會科：神出題生成機 PLUS | Modified by 六號叔叔團隊
+    </div>
+</div>
+
+<script>
+    // ---------------- 音效系統 ----------------
+    let audioCtx = null;
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+    
+    function playSound(type) {
+        const soundToggle = document.getElementById('sound-toggle');
+        if (soundToggle && !soundToggle.checked) return;
+
+        if (!audioCtx) {
+            initAudio();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        if (type === 'correct') {
+            oscillator.type = 'sine'; 
+            oscillator.frequency.setValueAtTime(587.33, audioCtx.currentTime); 
+            oscillator.frequency.setValueAtTime(880.00, audioCtx.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.5);
+            oscillator.start(audioCtx.currentTime);
+            oscillator.stop(audioCtx.currentTime + 0.5);
+        } else {
+            oscillator.type = 'sawtooth'; 
+            oscillator.frequency.setValueAtTime(150, audioCtx.currentTime); 
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.3);
+            oscillator.start(audioCtx.currentTime);
+            oscillator.stop(audioCtx.currentTime + 0.3);
+        }
+    }
+
+    // ---------------- 字體控制 ----------------
+    function setFontSize(size) {
+        const root = document.documentElement;
+        const btns = document.querySelectorAll('.font-controls button');
+        btns.forEach(b => b.classList.remove('active'));
+
+        if (size === 'small') {
+            root.style.setProperty('--base-font-size', '16px');
+            btns[0].classList.add('active');
+        } else if (size === 'medium') {
+            root.style.setProperty('--base-font-size', '18px');
+            btns[1].classList.add('active');
+        } else if (size === 'large') {
+            root.style.setProperty('--base-font-size', '24px');
+            btns[2].classList.add('active');
+        }
+    }
+
+    // ---------------- 題庫資料 (康軒6上) ----------------
+    const questionBank = [
+    {
+        "id": "1",
+        "question": "戰後初期，政府為了改善百業蕭條與農民生活困苦的情況，推動了哪一項重要的改革？",
+        "options": ["十大建設", "土地改革", "設立科學園區", "推動觀光產業"],
+        "answer": "土地改革",
+        "explanation": "戰後政府為了改善百業蕭條及農民生活，進行了土地改革，包含三七五減租、公地放領、耕者有其田。"
+    },
+    {
+        "id": "2",
+        "question": "在「土地改革」的過程中，發生的先後順序為何？",
+        "options": ["耕者有其田→三七五減租→公地放領", "三七五減租→公地放領→耕者有其田", "公地放領→三七五減租→耕者有其田", "三七五減租→耕者有其田→公地放領"],
+        "answer": "三七五減租→公地放領→耕者有其田",
+        "explanation": "順序為：減輕地租(三七五減租) → 政府賣地(公地放領) → 徵收地主土地(耕者有其田)。"
+    },
+    {
+        "id": "3",
+        "question": "民國三十四年中華民國接收臺灣後，當時多數臺灣人主要從事什麼產業？",
+        "options": ["農業", "工業", "科技業", "服務業"],
+        "answer": "農業",
+        "explanation": "戰後初期百業蕭條，多數臺灣人以務農為生。"
+    },
+    {
+        "id": "4",
+        "question": "下列哪一項不是戰後初期「美援」提供的物資？",
+        "options": ["麵粉", "棉花", "晶片", "黃豆"],
+        "answer": "晶片",
+        "explanation": "美援主要提供生活物資如棉花、麵粉、稻米、黃豆等，當時尚未發展晶片科技。"
+    },
+    {
+        "id": "5",
+        "question": "民國四十年代，政府鼓吹國人多吃麵食的主要原因為何？",
+        "options": ["小麥比稻米營養", "稻米產量不足", "想將稻米外銷賺取外匯，且有美援麵粉", "民眾不喜歡吃米飯"],
+        "answer": "想將稻米外銷賺取外匯，且有美援麵粉",
+        "explanation": "政府認為稻米價格較高可外銷賺外匯，加上接收美援麵粉，故推廣麵食。"
+    },
+    {
+        "id": "6",
+        "question": "民國六十年代，政府推動「十大建設」的主要背景原因為何？",
+        "options": ["為了發展觀光業", "因應能源危機與經濟不景氣", "為了反攻大陸", "為了加入聯合國"],
+        "answer": "因應能源危機與經濟不景氣",
+        "explanation": "民國六十年代遭遇石油危機（能源危機），政府推動十大建設以帶動經濟。"
+    },
+    {
+        "id": "7",
+        "question": "下列何者不屬於「十大建設」的內容？",
+        "options": ["中山高速公路", "中正國際機場", "新竹科學園區", "鐵路電氣化"],
+        "answer": "新竹科學園區",
+        "explanation": "新竹科學園區成立於民國69年，屬於後來的科技產業發展，非十大建設時期（民國60年代初期）項目。"
+    },
+    {
+        "id": "8",
+        "question": "台灣第一座科學園區設立於哪一個縣市？",
+        "options": ["臺北市", "臺中市", "新竹市", "臺南市"],
+        "answer": "新竹市",
+        "explanation": "民國六十九年，新竹成立第一座科學園區。"
+    },
+    {
+        "id": "9",
+        "question": "誰在擔任政務委員時提出設立新竹科學園區的構想，被稱為台灣科技發展的重要推手？",
+        "options": ["張忠謀", "李國鼎", "蔣經國", "孫運璿"],
+        "answer": "李國鼎",
+        "explanation": "李國鼎提出設立新竹科學園區的點子，引進資金與策畫產業發展。"
+    },
+    {
+        "id": "10",
+        "question": "被稱為「護國神山」的台積電，主要從事什麼產業？",
+        "options": ["電腦組裝", "晶圓代工", "手機設計", "軟體開發"],
+        "answer": "晶圓代工",
+        "explanation": "台積電是全球最大的晶圓代工廠，其技術與市佔率領先全球。"
+    },
+    {
+        "id": "11",
+        "question": "民國五、六十年代設立的「加工出口區」，主要利用當時台灣的什麼優勢？",
+        "options": ["豐富的天然資源", "廣大的土地", "廉價且優質的勞力", "先進的科技技術"],
+        "answer": "廉價且優質的勞力",
+        "explanation": "當時台灣缺乏資源與技術，但擁有廉價勞動力，適合發展加工出口業。"
+    },
+    {
+        "id": "12",
+        "question": "關於「代工」產業的敘述，下列何者正確？",
+        "options": ["工廠自行設計並銷售產品", "工廠根據客戶訂單生產產品", "只負責運送產品", "工廠擁有自有品牌"],
+        "answer": "工廠根據客戶訂單生產產品",
+        "explanation": "代工是指根據客戶的訂單需求進行生產，產品掛客戶的品牌。"
+    },
+    {
+        "id": "13",
+        "question": "雲林縣口湖鄉成龍村因地層下陷形成溼地，當地居民選擇了哪種與環境共存的方式？",
+        "options": ["填海造陸蓋工廠", "舉辦藝術季，將人與土地連結", "大量抽取地下水養魚", "廢棄村落搬遷"],
+        "answer": "舉辦藝術季，將人與土地連結",
+        "explanation": "成龍村透過「成龍溼地流動藝術饗宴」，讓環境教育與藝術結合。"
+    },
+    {
+        "id": "14",
+        "question": "下列哪一項設施的設計理念是「與水共生」，兼具休閒與防洪功能？",
+        "options": ["加高堤防", "河岸溼地公園", "地下水庫", "水泥護岸"],
+        "answer": "河岸溼地公園",
+        "explanation": "現代治水觀念轉變為與水共生，利用溼地公園滯洪並提供休閒。"
+    },
+    {
+        "id": "15",
+        "question": "政府推動「社會住宅」的主要目的是什麼？",
+        "options": ["讓建商賺錢", "提供民眾免費居住", "滿足居民居住需求，提供可負擔的住宅", "解決交通擁擠問題"],
+        "answer": "滿足居民居住需求，提供可負擔的住宅",
+        "explanation": "社會住宅只租不售，以較低廉租金滿足弱勢或青年居住需求。"
+    },
+    {
+        "id": "16",
+        "question": "關於都市化帶來的問題，下列何者錯誤？",
+        "options": ["交通擁擠", "房價高漲", "垃圾量大增", "空氣品質變好"],
+        "answer": "空氣品質變好",
+        "explanation": "都市化通常伴隨汽機車廢氣與工業排放，空氣品質會變差。"
+    },
+    {
+        "id": "17",
+        "question": "下列哪一種交通工具的通車，促成了台灣西部「一日生活圈」的形成？",
+        "options": ["台鐵區間車", "高速鐵路(高鐵)", "客運巴士", "捷運"],
+        "answer": "高速鐵路(高鐵)",
+        "explanation": "高鐵大幅縮短南北往來時間，讓當日往返成為可能。"
+    },
+    {
+        "id": "18",
+        "question": "「TPASS行政院通勤月票」的推行主要為了鼓勵民眾做什麼？",
+        "options": ["購買汽車", "搭乘大眾運輸工具", "搬到鄉下居住", "減少出門"],
+        "answer": "搭乘大眾運輸工具",
+        "explanation": "透過優惠月票減輕通勤負擔，鼓勵使用公共運輸以節能減碳。"
+    },
+    {
+        "id": "19",
+        "question": "宜蘭縣冬山鄉因鄰近南方澳漁港，發展出了什麼特色產業？",
+        "options": ["半導體製造", "魚罐頭與水產加工", "石油化學", "成衣加工"],
+        "answer": "魚罐頭與水產加工",
+        "explanation": "鄰近漁港取得原料方便，故發展水產加工業（如魚罐頭）。"
+    },
+    {
+        "id": "20",
+        "question": "高雄旗山的「台青蕉樂團」是如何行銷家鄉產業的？",
+        "options": ["透過搖滾樂與文創商品行銷香蕉", "舉辦大胃王比賽", "抗議政府政策", "發明新品種香蕉"],
+        "answer": "透過搖滾樂與文創商品行銷香蕉",
+        "explanation": "青年返鄉組成樂團，結合音樂與在地香蕉產業進行推廣。"
+    },
+    {
+        "id": "21",
+        "question": "金門水頭港區的建設，對當地的「鱟」產生了什麼影響？",
+        "options": ["數量大幅增加", "棲地被破壞，面臨生存危機", "完全沒有影響", "成為鱟的保護區"],
+        "answer": "棲地被破壞，面臨生存危機",
+        "explanation": "港區建設填海造陸，破壞了鱟的泥灘地棲息環境。"
+    },
+    {
+        "id": "22",
+        "question": "下列哪一項做法符合「環境永續」的理念？",
+        "options": ["推廣電動公車減少碳排", "將工廠廢水直接排入河川", "大量砍伐森林蓋工廠", "使用免洗餐具"],
+        "answer": "推廣電動公車減少碳排",
+        "explanation": "電動公車能減少空氣汙染與碳排放，符合永續發展。"
+    },
+    {
+        "id": "23",
+        "question": "國道6號開通後，縮短了前往哪個縣市山區景點的時間？",
+        "options": ["花蓮縣", "南投縣", "臺東縣", "嘉義縣"],
+        "answer": "南投縣",
+        "explanation": "國道6號連接臺中與南投，方便前往埔里、日月潭等景點。"
+    },
+    {
+        "id": "24",
+        "question": "「垃圾費隨袋徵收」政策的主要目的是什麼？",
+        "options": ["增加政府收入", "落實汙染者付費，達到垃圾減量", "美化市容", "鼓勵民眾亂丟垃圾"],
+        "answer": "落實汙染者付費，達到垃圾減量",
+        "explanation": "透過購買專用垃圾袋，讓民眾意識到製造垃圾需付費，進而減少垃圾量。"
+    },
+    {
+        "id": "25",
+        "question": "關於台灣自行車產業（如捷安特、美利達），下列敘述何者正確？",
+        "options": ["只能幫國外代工", "已建立自我品牌並享譽國際", "產量世界第一但品質不佳", "工廠都已外移"],
+        "answer": "已建立自我品牌並享譽國際",
+        "explanation": "台灣自行車產業已成功從代工轉型為國際知名的自我品牌。"
+    },
+    {
+        "id": "26",
+        "question": "戰後初期「耕者有其田」政策實施後，對地主產生了什麼影響？",
+        "options": ["土地增加，成為大富翁", "部分地主將補償金轉投資工商業", "地主全部破產", "地主被迫離開台灣"],
+        "answer": "部分地主將補償金轉投資工商業",
+        "explanation": "政府徵收土地給予補償，引導地主資金轉向工業發展。"
+    },
+    {
+        "id": "27",
+        "question": "高雄煉油廠（中油）雖然帶動經濟發展，但也曾引發居民抗議，主要原因為何？",
+        "options": ["產品賣太貴", "造成嚴重的環境汙染與工安問題", "不聘用當地人", "工廠佔地太小"],
+        "answer": "造成嚴重的環境汙染與工安問題",
+        "explanation": "石化工業雖帶來經濟效益，但也伴隨空氣、水汙染及工安風險。"
+    },
+    {
+        "id": "28",
+        "question": "政府推動「地方創生」與「青年返鄉」主要是為了解決什麼問題？",
+        "options": ["都市人口過多", "鄉村人口老化與外流", "工廠缺工", "學校招生不足"],
+        "answer": "鄉村人口老化與外流",
+        "explanation": "透過鼓勵青年返鄉創業，為鄉村注入新活力，解決老化問題。"
+    },
+    {
+        "id": "29",
+        "question": "「海綿城市」的概念主要應用於解決什麼問題？",
+        "options": ["空氣汙染", "都市淹水與排水問題", "交通堵塞", "噪音問題"],
+        "answer": "都市淹水與排水問題",
+        "explanation": "利用透水鋪面、滯洪池等設施，讓城市像海綿一樣吸水、保水。"
+    },
+    {
+        "id": "30",
+        "question": "早期女性就業人口大幅增加，主要跟哪一種產業的發展有關？",
+        "options": ["重工業", "加工出口區的輕工業（如紡織、電子）", "農業", "漁業"],
+        "answer": "加工出口區的輕工業（如紡織、電子）",
+        "explanation": "加工出口區需要大量細心的勞動力，吸引許多女性進入職場。"
+    },
+    {
+        "id": "31",
+        "question": "台灣第一條高速公路是哪一條？",
+        "options": ["國道3號", "國道5號", "中山高速公路 (國道1號)", "國道6號"],
+        "answer": "中山高速公路 (國道1號)",
+        "explanation": "中山高速公路是十大建設之一，為台灣首條高速公路。"
+    },
+    {
+        "id": "32",
+        "question": "下列哪一種行為可能導致「行人地獄」的負面稱號？",
+        "options": ["禮讓行人", "車輛不禮讓行人，違規停車阻礙通道", "遵守交通規則", "設置無障礙坡道"],
+        "answer": "車輛不禮讓行人，違規停車阻礙通道",
+        "explanation": "汽機車不禮讓、人行道被占用等問題，導致台灣曾被外媒評為行人地獄。"
+    },
+    {
+        "id": "33",
+        "question": "為了平衡區域發展，除了新竹之外，政府後來又在哪裡設立了科學園區？",
+        "options": ["基隆、宜蘭", "中部（臺中）、南部（臺南、高雄）", "花蓮、臺東", "澎湖、金門"],
+        "answer": "中部（臺中）、南部（臺南、高雄）",
+        "explanation": "後續增設了中部科學園區（中科）與南部科學園區（南科）。"
+    },
+    {
+        "id": "34",
+        "question": "工業化過程中，哪一種能源危機曾重創全球經濟？",
+        "options": ["煤炭危機", "石油危機", "太陽能危機", "核能危機"],
+        "answer": "石油危機",
+        "explanation": "民國六十年代，西亞戰爭導致石油價格暴漲，引發能源危機。"
+    },
+    {
+        "id": "35",
+        "question": "下列哪一個組合屬於「跨縣市生活圈」的例子？",
+        "options": ["臺北市與花蓮縣", "臺南市、高雄市與屏東縣", "雲林縣與臺東縣", "臺中市與宜蘭縣"],
+        "answer": "臺南市、高雄市與屏東縣",
+        "explanation": "因地理位置相鄰且交通便利，南高屏形成緊密的生活圈。"
+    },
+    {
+        "id": "36",
+        "question": "關於戰後台灣經濟發展的順序，下列何者正確？",
+        "options": ["科技業 → 重工業 →農業", "農業 → 輕工業 → 重工業 → 高科技產業", "重工業 → 農業 → 科技業", "農業 → 科技業 → 重工業"],
+        "answer": "農業 → 輕工業 → 重工業 → 高科技產業",
+        "explanation": "發展脈絡：務農 → 民生輕工業(加工出口) → 十大建設(重工業) → 科學園區(高科技)。"
+    },
+    {
+        "id": "37",
+        "question": "下列何者是「都市」的主要特徵？",
+        "options": ["人口稀少", "以農業為主", "人口密集，工商業發達", "自然景觀豐富"],
+        "answer": "人口密集，工商業發達",
+        "explanation": "都市化程度高，人口與產業活動集中。"
+    },
+    {
+        "id": "38",
+        "question": "民眾為了什麼原因會選擇從都市搬到郊區或衛星市鎮？",
+        "options": ["都市房價過高，生活成本壓力大", "都市工作機會太少", "郊區交通比較擁擠", "都市沒有學校"],
+        "answer": "都市房價過高，生活成本壓力大",
+        "explanation": "高房價與擁擠是都市推力，促使人口外溢到周邊城市。"
+    },
+    {
+        "id": "39",
+        "question": "關於「MIT」產品，下列敘述何者錯誤？",
+        "options": ["代表台灣製造(Made in Taiwan)", "品質受到國際肯定", "只有科技產品才是MIT", "包含毛巾、自行車、電腦等"],
+        "answer": "只有科技產品才是MIT",
+        "explanation": "MIT產品範圍廣泛，包含傳產（如毛巾、襪子）到高科技產品。"
+    },
+    {
+        "id": "40",
+        "question": "科學園區的擴建雖然增加就業，但也常面臨什麼爭議？",
+        "options": ["產品沒人買", "土地徵收引發居民抗爭", "交通太過順暢", "不需要用水用電"],
+        "answer": "土地徵收引發居民抗爭",
+        "explanation": "擴廠需地，常涉及徵收農地或拆遷民宅，引發居住權與開發的衝突。"
+    },
+    {
+        "id": "41",
+        "question": "戰後初期，政府實施「三七五減租」，規定地租不得超過全年收穫量的多少？",
+        "options": ["37.5%", "50%", "75%", "10%"],
+        "answer": "37.5%",
+        "explanation": "顧名思義，將地租上限訂為千分之三百七十五（37.5%）。"
+    },
+    {
+        "id": "42",
+        "question": "民國四十年代，台灣民生工業發展的基礎項目不包含下列何者？",
+        "options": ["紡織", "塑膠", "食品加工", "人工智慧"],
+        "answer": "人工智慧",
+        "explanation": "人工智慧是現代科技，四十年代以紡織、塑膠、食品加工等輕工業為主。"
+    },
+    {
+        "id": "43",
+        "question": "「石門水庫」是在哪個時期興建的重要水利設施？",
+        "options": ["清朝時期", "日治時期", "民國四十年代（美援時期）", "民國九十年代"],
+        "answer": "民國四十年代（美援時期）",
+        "explanation": "石門水庫於民國40年代興建，具有灌溉、發電、防洪、給水等多重功能。"
+    },
+    {
+        "id": "44",
+        "question": "高科技產業（如晶圓製造）在發展過程中，常與農業發生什麼資源的競爭？",
+        "options": ["爭奪陽光", "爭奪水資源（工農搶水）", "爭奪肥料", "爭奪種子"],
+        "answer": "爭奪水資源（工農搶水）",
+        "explanation": "半導體與面板業需水量大，枯水期常需調撥農業用水，引發爭議。"
+    },
+    {
+        "id": "45",
+        "question": "下列哪一種方式可以減少都市的「熱島效應」？",
+        "options": ["大量興建高樓大廈", "增加綠地與公園", "全面鋪設柏油路", "大量使用冷氣"],
+        "answer": "增加綠地與公園",
+        "explanation": "綠地能調節氣溫，減少水泥建築吸熱造成的熱島效應。"
+    },
+    {
+        "id": "46",
+        "question": "關於戰後初期臺灣的經濟狀況，下列描述何者正確？",
+        "options": ["經濟繁榮，物資充裕", "百業蕭條，物資缺乏，物價高漲", "科技領先全球", "已經是已開發國家"],
+        "answer": "百業蕭條，物資缺乏，物價高漲",
+        "explanation": "戰後初期受戰爭影響，生產停頓，物資極度缺乏，導致惡性通膨。"
+    },
+    {
+        "id": "47",
+        "question": "「麵粉袋做內褲」是台灣哪個時期的集體記憶？",
+        "options": ["日治時期", "美援時期", "十大建設時期", "科學園區時期"],
+        "answer": "美援時期",
+        "explanation": "美援時期物資缺乏，民眾利用印有中美合作圖案的麵粉袋改製衣物。"
+    },
+    {
+        "id": "48",
+        "question": "下列哪一項不是都市常見的公共設施？",
+        "options": ["捷運站", "大型醫院（醫學中心）", "百貨公司", "大片農田"],
+        "answer": "大片農田",
+        "explanation": "農田是鄉村景觀，都市土地利用以住宅、商業、公共設施為主。"
+    },
+    {
+        "id": "49",
+        "question": "為了讓身心障礙者與長者也能方便行動，街道設計應包含什麼？",
+        "options": ["更多的階梯", "無障礙坡道與人行道", "更窄的騎樓", "路障"],
+        "answer": "無障礙坡道與人行道",
+        "explanation": "通用設計與無障礙空間能包容不同族群的需求。"
+    },
+    {
+        "id": "50",
+        "question": "現在的高速公路收費方式已經演變為？",
+        "options": ["人工收費亭", "回數票", "電子計程收費 (eTag)", "完全免費"],
+        "answer": "電子計程收費 (eTag)",
+        "explanation": "隨著科技進步，國道已全面實施電子計程收費。"
+    }
+];
+
+    let currentQuestions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let wrongAnswers = [];
+    let currentWrongQuestionsForReview = []; 
+    let comboStreak = 0; // 新增連擊計數變數
+    
+    // 闖關模式相關變數
+    let isStageMode = false;
+    const QUESTIONS_PER_STAGE = 20;
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function startGame(count, stageMode = false) {
+        initAudio();
+        
+        isStageMode = stageMode;
+        
+        // 為了支援大量題數（因為原題庫只有50題），我們建立一個循環題庫池
+        let questionPool = [...questionBank];
+        while (questionPool.length < count) {
+            questionPool = questionPool.concat(questionBank);
+        }
+        
+        // 洗牌並取出指定數量
+        currentQuestions = shuffleArray(questionPool).slice(0, count);
+
+        currentQuestionIndex = 0;
+        score = 0;
+        wrongAnswers = [];
+        currentWrongQuestionsForReview = []; 
+        comboStreak = 0; // 重置連擊
+
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('results-screen').style.display = 'none';
+        document.getElementById('quiz-area').style.display = 'block';
+        document.getElementById('total-question-num').innerText = currentQuestions.length;
+        document.getElementById('mode-badge').style.display = isStageMode ? 'inline-block' : 'none';
+        
+        // 重置進度條樣式
+        document.getElementById('progress-fill').style.backgroundColor = 'var(--accent-color)';
+        updateComboDisplay();
+
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const questionData = currentQuestions[currentQuestionIndex];
+        
+        document.getElementById('current-question-num').innerText = currentQuestionIndex + 1;
+        const progressPercent = ((currentQuestionIndex) / currentQuestions.length) * 100;
+        document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+
+        document.getElementById('question-card').innerText = questionData.question;
+
+        const optionsContainer = document.getElementById('options-grid');
+        optionsContainer.innerHTML = '';
+        
+        const shuffledOptions = shuffleArray([...questionData.options]);
+
+        shuffledOptions.forEach(option => {
+            const btn = document.createElement('div');
+            btn.className = 'option-btn';
+            btn.innerText = option;
+            btn.onclick = () => checkAnswer(btn, option, questionData.answer, questionData);
+            optionsContainer.appendChild(btn);
+        });
+
+        document.getElementById('feedback').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+        
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach(btn => btn.style.pointerEvents = 'auto');
+    }
+
+    function checkAnswer(selectedBtn, selectedOption, correctAnswer, questionData) {
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach(btn => btn.style.pointerEvents = 'none');
+
+        const feedbackEl = document.getElementById('feedback');
+        feedbackEl.style.display = 'block';
+
+        if (selectedOption === correctAnswer) {
+            playSound('correct'); 
+            selectedBtn.classList.add('correct');
+            feedbackEl.className = 'feedback-area feedback-correct';
+            feedbackEl.innerText = '★ 答對了！太棒了！';
+            score++;
+            
+            // --- 連擊邏輯 ---
+            comboStreak++;
+            updateProgressBarColor();
+            updateComboDisplay();
+            // ----------------
+
+        } else {
+            playSound('wrong'); 
+            selectedBtn.classList.add('wrong');
+            allBtns.forEach(btn => {
+                if (btn.innerText === correctAnswer) {
+                    btn.classList.add('correct');
+                }
+            });
+            feedbackEl.className = 'feedback-area feedback-wrong';
+            // 這裡顯示正確答案，如果題目有詳解，可以考慮之後在複習區顯示
+            feedbackEl.innerText = `X 答錯了。正確答案是：${correctAnswer}`;
+            
+            wrongAnswers.push({
+                index: currentQuestionIndex + 1,
+                question: questionData.question,
+                yourAnswer: selectedOption,
+                correctAnswer: correctAnswer,
+                explanation: questionData.explanation // 保存詳解
+            });
+            
+            currentWrongQuestionsForReview.push(questionData);
+
+            // --- 連擊中斷邏輯 ---
+            comboStreak = 0;
+            updateProgressBarColor(); // 變回綠色
+            updateComboDisplay();
+            // --------------------
+        }
+
+        document.getElementById('next-btn').style.display = 'block';
+    }
+    
+    // 更新進度條顏色
+    function updateProgressBarColor() {
+        const fill = document.getElementById('progress-fill');
+        if (comboStreak >= 20) {
+            fill.style.backgroundColor = '#1E90FF'; // 鑽石藍
+        } else if (comboStreak >= 10) {
+            fill.style.backgroundColor = '#DC143C'; // 熱血紅
+        } else if (comboStreak >= 5) {
+            fill.style.backgroundColor = '#FFD700'; // 金黃色
+        } else {
+            fill.style.backgroundColor = 'var(--accent-color)'; // 預設綠色
+        }
+    }
+
+    // 更新連擊文字顯示
+    function updateComboDisplay() {
+        const display = document.getElementById('combo-display');
+        if (comboStreak >= 2) {
+            display.innerText = `🔥 連對 ${comboStreak} 題！`;
+            display.style.opacity = 1;
+            // 簡單的縮放動畫
+            display.style.transform = "scale(1.2)";
+            setTimeout(() => display.style.transform = "scale(1)", 200);
+            
+            // 根據連擊數改變文字顏色
+             if (comboStreak >= 20) display.style.color = '#1E90FF';
+             else if (comboStreak >= 10) display.style.color = '#DC143C';
+             else if (comboStreak >= 5) display.style.color = '#FFD700';
+             else display.style.color = '#FF8C00';
+
+        } else {
+            display.style.opacity = 0;
+        }
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        
+        if (isStageMode && currentQuestionIndex > 0 && currentQuestionIndex < currentQuestions.length && currentQuestionIndex % QUESTIONS_PER_STAGE === 0) {
+            showStageClear();
+            return;
+        }
+
+        if (currentQuestionIndex < currentQuestions.length) {
+            renderQuestion();
+        } else {
+            showResults();
+        }
+    }
+    
+    function showStageClear() {
+        document.getElementById('stage-modal').style.display = 'flex';
+        confetti({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.6 }
+        });
+    }
+
+    function continueStage() {
+        document.getElementById('stage-modal').style.display = 'none';
+        renderQuestion();
+    }
+    
+    function startReviewMode() {
+        if (currentWrongQuestionsForReview.length === 0) {
+            alert("沒有錯題可以複習喔！");
+            return;
+        }
+        const reviewQuestions = shuffleArray([...currentWrongQuestionsForReview]);
+        document.getElementById('scope-name').innerText = "錯題大複習 (加油！)";
+        startGame(reviewQuestions, false); 
+    }
+
+    function showResults() {
+        document.getElementById('quiz-area').style.display = 'none';
+        document.getElementById('results-screen').style.display = 'block';
+        
+        const finalScoreEl = document.getElementById('final-score');
+        finalScoreEl.innerText = score;
+
+        const total = currentQuestions.length;
+        const percentage = (score / total) * 100;
+        let comment = '';
+
+        const reviewBtn = document.getElementById('review-wrong-btn');
+        if (currentWrongQuestionsForReview.length > 0) {
+            reviewBtn.style.display = 'inline-block';
+        } else {
+            reviewBtn.style.display = 'none';
+        }
+
+        if (percentage === 100) {
+            comment = "太神啦！全部答對！完美的表現！🏆";
+            const duration = 3000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 }
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 }
+                });
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        } else if (percentage >= 80) {
+            comment = "非常優秀！六號叔叔為你驕傲！✨";
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+        } else if (percentage >= 60) {
+            comment = "還不錯喔！再複習一下會更強！📚";
+        } else {
+            comment = "別灰心，多看幾次解析卷再來挑戰！💪";
+        }
+
+        document.getElementById('comment').innerText = comment;
+
+        const reviewArea = document.getElementById('review-area');
+        const reviewList = document.getElementById('review-list');
+        reviewList.innerHTML = '';
+
+        if (wrongAnswers.length > 0) {
+            reviewArea.style.display = 'block';
+            wrongAnswers.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'review-item';
+                // 這裡加入了詳解的顯示
+                div.innerHTML = `
+                    <p style="margin:5px 0;"><strong>第 ${item.index} 題：</strong>${item.question}</p>
+                    <p style="margin:5px 0; color:#dc3545;">你的答案：${item.yourAnswer}</p>
+                    <p style="margin:5px 0; color:#28a745;">正確答案：${item.correctAnswer}</p>
+                    <p style="margin:5px 0; font-size: 14px; color: #666; background: #fff3cd; padding: 5px; border-radius: 4px;">解析：${item.explanation}</p>
+                `;
+                reviewList.appendChild(div);
+            });
+        } else {
+            reviewArea.style.display = 'none';
+        }
+    }
+</script>
+
+</body>
+</html>
