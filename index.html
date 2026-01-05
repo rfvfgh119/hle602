@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>六號叔叔說故事 - 社會科神出題測驗 (康軒6上)</title>
+    <title>六號叔叔說故事 - 翰林6上 (魔王版)</title>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
         :root {
@@ -21,7 +21,8 @@
             margin: 0;
             padding: 20px;
             display: flex;
-            justify-content: center;
+            justify-content: center; /* 水平置中 */
+            align-items: flex-start; /* 頂部對齊，避免長內容被切掉 */
             min-height: 100vh;
             background-image: radial-gradient(#e0e0e0 1px, transparent 1px);
             background-size: 20px 20px;
@@ -32,9 +33,11 @@
             border-radius: 15px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
             width: 100%;
-            max-width: 800px;
+            max-width: 800px; /* 限制最大寬度 */
             padding: 30px;
             position: relative;
+            margin: 20px auto; /* 確保容器在畫面中央 */
+            text-align: center; /* 讓內部文字預設置中 */
         }
 
         /* --- 頂部功能列 --- */
@@ -77,7 +80,6 @@
 
         /* --- 主標題 --- */
         header {
-            text-align: center;
             margin-bottom: 30px;
             border-bottom: 3px solid var(--primary-color);
             padding-bottom: 10px;
@@ -98,8 +100,7 @@
 
         /* --- 模式選擇 --- */
         .mode-selection {
-            text-align: center;
-            margin-top: 30px;
+            margin-top: 50px;
         }
 
         .btn {
@@ -113,6 +114,7 @@
             cursor: pointer;
             transition: transform 0.1s, box-shadow 0.1s;
             box-shadow: 0 4px 0 #cc7000;
+            display: inline-block;
         }
 
         .btn:active {
@@ -130,38 +132,41 @@
             box-shadow: 0 4px 0 #8B0000;
         }
 
-        /* 社群按鈕樣式 */
-        .social-links-area {
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 1px dashed #ccc;
-        }
-
-        .btn-social {
-            display: inline-block;
-            margin: 5px;
-            text-decoration: none;
-            font-size: 16px;
-            padding: 10px 20px;
-            border-radius: 50px;
-            color: white;
-            transition: transform 0.1s;
-        }
-        
-        .btn-social:hover {
-            transform: translateY(-2px);
-        }
-
-        .btn-yt { background-color: #FF0000; box-shadow: 0 4px 0 #cc0000; }
-        .btn-pod { background-color: #8A2BE2; box-shadow: 0 4px 0 #4B0082; }
-
         .btn-secondary {
             background-color: var(--accent-color);
             box-shadow: 0 4px 0 #1e5c39;
         }
 
+        /* --- 社群按鈕樣式 --- */
+        .btn-social {
+            text-decoration: none;
+            font-size: 16px;
+            padding: 12px 24px;
+            margin: 10px 5px;
+            color: white;
+            border-radius: 50px;
+            display: inline-block;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        
+        .btn-social:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .btn-yt {
+            background-color: #FF0000;
+            box-shadow: 0 4px 0 #cc0000;
+        }
+
+        .btn-pod {
+            background-color: #1DB954; /* Spotify Green */
+            box-shadow: 0 4px 0 #168d40;
+        }
+
         .quiz-area {
             display: none;
+            text-align: left; /* 題目內容靠左閱讀較舒適 */
         }
 
         /* --- 進度條優化 --- */
@@ -191,6 +196,7 @@
             line-height: 1.6;
             font-weight: bold;
             border: 2px solid #eee;
+            text-align: left;
         }
 
         .options-grid {
@@ -243,6 +249,18 @@
             font-size: var(--base-font-size);
             font-weight: bold;
             animation: popIn 0.3s ease-out;
+            text-align: left;
+        }
+        
+        .explanation-box {
+            margin-top: 10px;
+            padding: 15px;
+            background-color: #fff3cd;
+            border: 1px solid #ffeeba;
+            color: #856404;
+            border-radius: 8px;
+            display: none;
+            text-align: left;
         }
         
         @keyframes popIn {
@@ -263,8 +281,8 @@
         }
 
         .score-board {
-            text-align: center;
             display: none;
+            text-align: center;
         }
 
         .final-score {
@@ -306,7 +324,6 @@
 
         .footer {
             margin-top: 30px;
-            text-align: center;
             font-size: 12px;
             color: #888;
         }
@@ -347,28 +364,22 @@
 
     <header>
         <h1>六號叔叔說故事</h1>
-        <h2>期末神之複習(魔王版)</h2>
-        <p>測驗範圍：<span id="scope-name">康軒社會6上期末考</span></p>
+        <h2>期末神之複習 (魔王版)</h2>
+        <p>測驗範圍：<span id="scope-name">翰林6上期末考</span></p>
     </header>
 
     <div id="start-screen" class="mode-selection">
         <h3>🚀 請選擇挑戰模式</h3>
-        <p>準備好挑戰歷史與經濟了嗎?</p>
+        <p>準備社會拿100分嗎?</p>
         
         <div style="margin-bottom: 20px;">
-            <button class="btn btn-stage" onclick="startGame(200, true)">🏰 闖關模式 (200題/分段)</button>
+            <button class="btn btn-stage" onclick="startGame(200, true)">🏰 闖關模式 (200題)</button>
         </div>
         <hr style="width:50%; margin: 20px auto; border-top: 1px dashed #ccc;">
         <div>
             <button class="btn" onclick="startGame(50)">速測 50 題</button>
             <button class="btn" onclick="startGame(100)">挑戰 100 題</button>
             <button class="btn" onclick="startGame(200)">全卷 200 題</button>
-        </div>
-
-        <div class="social-links-area">
-            <p style="font-size: 14px; color: #666; margin-bottom: 10px;">關注六號叔叔：</p>
-            <a href="https://youtu.be/b0aYyoPLA3o" target="_blank" class="btn btn-social btn-yt" style="font-size: 14px; padding: 8px 16px;">📺 YouTube</a>
-            <a href="https://open.spotify.com/show/4ms9zXF8yKaXJGyMXebW1C" target="_blank" class="btn btn-social btn-pod" style="font-size: 14px; padding: 8px 16px;">🎙️ Podcast</a>
         </div>
     </div>
 
@@ -399,6 +410,7 @@
             </div>
 
         <div id="feedback" class="feedback-area"></div>
+        <div id="explanation" class="explanation-box"></div>
         <button id="next-btn" class="btn btn-secondary" onclick="nextQuestion()">下一題</button>
     </div>
 
@@ -408,15 +420,19 @@
         <div id="final-score" class="final-score">0</div>
         <p id="comment">評語載入中...</p>
         
-        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 20px 0;">
-            <button id="review-wrong-btn" class="btn btn-review" onclick="startReviewMode()" style="display:none;">🎯 只複習錯題</button>
-            <button class="btn" onclick="location.reload()">🔄 回到首頁重新開始</button>
+        <div style="margin: 30px 0; border-top: 1px dashed #ccc; border-bottom: 1px dashed #ccc; padding: 20px 0;">
+            <p style="font-weight:bold; color:#555;">👇 喜歡這個測驗嗎？來這邊找六號叔叔！ 👇</p>
+            <a href="https://youtu.be/b0aYyoPLA3o" target="_blank" class="btn btn-social btn-yt">
+                📺 六號叔叔 YouTube
+            </a>
+            <a href="https://open.spotify.com/show/4ms9zXF8yKaXJGyMXebW1C" target="_blank" class="btn btn-social btn-pod">
+                🎙️ 收聽 PODCAST
+            </a>
         </div>
 
-        <div style="margin: 20px 0; border-top: 1px dashed #ccc; padding-top: 20px;">
-            <p>更多精彩內容請關注：</p>
-            <a href="https://youtu.be/b0aYyoPLA3o" target="_blank" class="btn btn-social btn-yt">📺 六號叔叔 YouTube</a>
-            <a href="https://open.spotify.com/show/4ms9zXF8yKaXJGyMXebW1C" target="_blank" class="btn btn-social btn-pod">🎙️ 收聽 Podcast</a>
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 20px 0;">
+            <button id="review-wrong-btn" class="btn btn-review" onclick="startReviewMode()" style="display:none;">🎯 只複習錯題</button>
+            <button class="btn" onclick="location.reload()">🔄 回到首頁</button>
         </div>
 
         <div id="review-area" class="review-section" style="display:none;">
@@ -447,33 +463,41 @@
         const soundToggle = document.getElementById('sound-toggle');
         if (soundToggle && !soundToggle.checked) return;
 
-        if (!audioCtx) {
-            initAudio();
-        }
-        if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
-        }
+        try {
+            if (!audioCtx) initAudio();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
 
-        const oscillator = audioCtx.createOscillator();
-        const gainNode = audioCtx.createGain();
-        oscillator.connect(gainNode);
-        gainNode.connect(audioCtx.destination);
-
-        if (type === 'correct') {
-            oscillator.type = 'sine'; 
-            oscillator.frequency.setValueAtTime(587.33, audioCtx.currentTime); 
-            oscillator.frequency.setValueAtTime(880.00, audioCtx.currentTime + 0.1);
-            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.5);
-            oscillator.start(audioCtx.currentTime);
-            oscillator.stop(audioCtx.currentTime + 0.5);
-        } else {
-            oscillator.type = 'sawtooth'; 
-            oscillator.frequency.setValueAtTime(150, audioCtx.currentTime); 
-            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.3);
-            oscillator.start(audioCtx.currentTime);
-            oscillator.stop(audioCtx.currentTime + 0.3);
+            if (type === 'correct') {
+                oscillator.type = 'sine'; 
+                oscillator.frequency.setValueAtTime(587.33, audioCtx.currentTime); 
+                oscillator.frequency.setValueAtTime(880.00, audioCtx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.5);
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + 0.5);
+            } else {
+                oscillator.type = 'sawtooth'; 
+                oscillator.frequency.setValueAtTime(150, audioCtx.currentTime); 
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.3);
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + 0.3);
+            }
+        } catch(e) {
+            console.log("Audio Error: ", e);
+        }
+    }
+    
+    function triggerConfetti() {
+        if (typeof confetti === 'function') {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
         }
     }
 
@@ -495,368 +519,216 @@
         }
     }
 
-    // ---------------- 題庫資料 (康軒6上) ----------------
+    // ---------------- 題庫資料 (翰林6上) ----------------
     const questionBank = [
-    {
-        "id": "1",
-        "question": "戰後初期，政府為了改善百業蕭條與農民生活困苦的情況，推動了哪一項重要的改革？",
-        "options": ["十大建設", "土地改革", "設立科學園區", "推動觀光產業"],
-        "answer": "土地改革",
-        "explanation": "戰後政府為了改善百業蕭條及農民生活，進行了土地改革，包含三七五減租、公地放領、耕者有其田。"
-    },
-    {
-        "id": "2",
-        "question": "在「土地改革」的過程中，發生的先後順序為何？",
-        "options": ["耕者有其田→三七五減租→公地放領", "三七五減租→公地放領→耕者有其田", "公地放領→三七五減租→耕者有其田", "三七五減租→耕者有其田→公地放領"],
-        "answer": "三七五減租→公地放領→耕者有其田",
-        "explanation": "順序為：減輕地租(三七五減租) → 政府賣地(公地放領) → 徵收地主土地(耕者有其田)。"
-    },
-    {
-        "id": "3",
-        "question": "民國三十四年中華民國接收臺灣後，當時多數臺灣人主要從事什麼產業？",
-        "options": ["農業", "工業", "科技業", "服務業"],
-        "answer": "農業",
-        "explanation": "戰後初期百業蕭條，多數臺灣人以務農為生。"
-    },
-    {
-        "id": "4",
-        "question": "下列哪一項不是戰後初期「美援」提供的物資？",
-        "options": ["麵粉", "棉花", "晶片", "黃豆"],
-        "answer": "晶片",
-        "explanation": "美援主要提供生活物資如棉花、麵粉、稻米、黃豆等，當時尚未發展晶片科技。"
-    },
-    {
-        "id": "5",
-        "question": "民國四十年代，政府鼓吹國人多吃麵食的主要原因為何？",
-        "options": ["小麥比稻米營養", "稻米產量不足", "想將稻米外銷賺取外匯，且有美援麵粉", "民眾不喜歡吃米飯"],
-        "answer": "想將稻米外銷賺取外匯，且有美援麵粉",
-        "explanation": "政府認為稻米價格較高可外銷賺外匯，加上接收美援麵粉，故推廣麵食。"
-    },
-    {
-        "id": "6",
-        "question": "民國六十年代，政府推動「十大建設」的主要背景原因為何？",
-        "options": ["為了發展觀光業", "因應能源危機與經濟不景氣", "為了反攻大陸", "為了加入聯合國"],
-        "answer": "因應能源危機與經濟不景氣",
-        "explanation": "民國六十年代遭遇石油危機（能源危機），政府推動十大建設以帶動經濟。"
-    },
-    {
-        "id": "7",
-        "question": "下列何者不屬於「十大建設」的內容？",
-        "options": ["中山高速公路", "中正國際機場", "新竹科學園區", "鐵路電氣化"],
-        "answer": "新竹科學園區",
-        "explanation": "新竹科學園區成立於民國69年，屬於後來的科技產業發展，非十大建設時期（民國60年代初期）項目。"
-    },
-    {
-        "id": "8",
-        "question": "台灣第一座科學園區設立於哪一個縣市？",
-        "options": ["臺北市", "臺中市", "新竹市", "臺南市"],
-        "answer": "新竹市",
-        "explanation": "民國六十九年，新竹成立第一座科學園區。"
-    },
-    {
-        "id": "9",
-        "question": "誰在擔任政務委員時提出設立新竹科學園區的構想，被稱為台灣科技發展的重要推手？",
-        "options": ["張忠謀", "李國鼎", "蔣經國", "孫運璿"],
-        "answer": "李國鼎",
-        "explanation": "李國鼎提出設立新竹科學園區的點子，引進資金與策畫產業發展。"
-    },
-    {
-        "id": "10",
-        "question": "被稱為「護國神山」的台積電，主要從事什麼產業？",
-        "options": ["電腦組裝", "晶圓代工", "手機設計", "軟體開發"],
-        "answer": "晶圓代工",
-        "explanation": "台積電是全球最大的晶圓代工廠，其技術與市佔率領先全球。"
-    },
-    {
-        "id": "11",
-        "question": "民國五、六十年代設立的「加工出口區」，主要利用當時台灣的什麼優勢？",
-        "options": ["豐富的天然資源", "廣大的土地", "廉價且優質的勞力", "先進的科技技術"],
-        "answer": "廉價且優質的勞力",
-        "explanation": "當時台灣缺乏資源與技術，但擁有廉價勞動力，適合發展加工出口業。"
-    },
-    {
-        "id": "12",
-        "question": "關於「代工」產業的敘述，下列何者正確？",
-        "options": ["工廠自行設計並銷售產品", "工廠根據客戶訂單生產產品", "只負責運送產品", "工廠擁有自有品牌"],
-        "answer": "工廠根據客戶訂單生產產品",
-        "explanation": "代工是指根據客戶的訂單需求進行生產，產品掛客戶的品牌。"
-    },
-    {
-        "id": "13",
-        "question": "雲林縣口湖鄉成龍村因地層下陷形成溼地，當地居民選擇了哪種與環境共存的方式？",
-        "options": ["填海造陸蓋工廠", "舉辦藝術季，將人與土地連結", "大量抽取地下水養魚", "廢棄村落搬遷"],
-        "answer": "舉辦藝術季，將人與土地連結",
-        "explanation": "成龍村透過「成龍溼地流動藝術饗宴」，讓環境教育與藝術結合。"
-    },
-    {
-        "id": "14",
-        "question": "下列哪一項設施的設計理念是「與水共生」，兼具休閒與防洪功能？",
-        "options": ["加高堤防", "河岸溼地公園", "地下水庫", "水泥護岸"],
-        "answer": "河岸溼地公園",
-        "explanation": "現代治水觀念轉變為與水共生，利用溼地公園滯洪並提供休閒。"
-    },
-    {
-        "id": "15",
-        "question": "政府推動「社會住宅」的主要目的是什麼？",
-        "options": ["讓建商賺錢", "提供民眾免費居住", "滿足居民居住需求，提供可負擔的住宅", "解決交通擁擠問題"],
-        "answer": "滿足居民居住需求，提供可負擔的住宅",
-        "explanation": "社會住宅只租不售，以較低廉租金滿足弱勢或青年居住需求。"
-    },
-    {
-        "id": "16",
-        "question": "關於都市化帶來的問題，下列何者錯誤？",
-        "options": ["交通擁擠", "房價高漲", "垃圾量大增", "空氣品質變好"],
-        "answer": "空氣品質變好",
-        "explanation": "都市化通常伴隨汽機車廢氣與工業排放，空氣品質會變差。"
-    },
-    {
-        "id": "17",
-        "question": "下列哪一種交通工具的通車，促成了台灣西部「一日生活圈」的形成？",
-        "options": ["台鐵區間車", "高速鐵路(高鐵)", "客運巴士", "捷運"],
-        "answer": "高速鐵路(高鐵)",
-        "explanation": "高鐵大幅縮短南北往來時間，讓當日往返成為可能。"
-    },
-    {
-        "id": "18",
-        "question": "「TPASS行政院通勤月票」的推行主要為了鼓勵民眾做什麼？",
-        "options": ["購買汽車", "搭乘大眾運輸工具", "搬到鄉下居住", "減少出門"],
-        "answer": "搭乘大眾運輸工具",
-        "explanation": "透過優惠月票減輕通勤負擔，鼓勵使用公共運輸以節能減碳。"
-    },
-    {
-        "id": "19",
-        "question": "宜蘭縣冬山鄉因鄰近南方澳漁港，發展出了什麼特色產業？",
-        "options": ["半導體製造", "魚罐頭與水產加工", "石油化學", "成衣加工"],
-        "answer": "魚罐頭與水產加工",
-        "explanation": "鄰近漁港取得原料方便，故發展水產加工業（如魚罐頭）。"
-    },
-    {
-        "id": "20",
-        "question": "高雄旗山的「台青蕉樂團」是如何行銷家鄉產業的？",
-        "options": ["透過搖滾樂與文創商品行銷香蕉", "舉辦大胃王比賽", "抗議政府政策", "發明新品種香蕉"],
-        "answer": "透過搖滾樂與文創商品行銷香蕉",
-        "explanation": "青年返鄉組成樂團，結合音樂與在地香蕉產業進行推廣。"
-    },
-    {
-        "id": "21",
-        "question": "金門水頭港區的建設，對當地的「鱟」產生了什麼影響？",
-        "options": ["數量大幅增加", "棲地被破壞，面臨生存危機", "完全沒有影響", "成為鱟的保護區"],
-        "answer": "棲地被破壞，面臨生存危機",
-        "explanation": "港區建設填海造陸，破壞了鱟的泥灘地棲息環境。"
-    },
-    {
-        "id": "22",
-        "question": "下列哪一項做法符合「環境永續」的理念？",
-        "options": ["推廣電動公車減少碳排", "將工廠廢水直接排入河川", "大量砍伐森林蓋工廠", "使用免洗餐具"],
-        "answer": "推廣電動公車減少碳排",
-        "explanation": "電動公車能減少空氣汙染與碳排放，符合永續發展。"
-    },
-    {
-        "id": "23",
-        "question": "國道6號開通後，縮短了前往哪個縣市山區景點的時間？",
-        "options": ["花蓮縣", "南投縣", "臺東縣", "嘉義縣"],
-        "answer": "南投縣",
-        "explanation": "國道6號連接臺中與南投，方便前往埔里、日月潭等景點。"
-    },
-    {
-        "id": "24",
-        "question": "「垃圾費隨袋徵收」政策的主要目的是什麼？",
-        "options": ["增加政府收入", "落實汙染者付費，達到垃圾減量", "美化市容", "鼓勵民眾亂丟垃圾"],
-        "answer": "落實汙染者付費，達到垃圾減量",
-        "explanation": "透過購買專用垃圾袋，讓民眾意識到製造垃圾需付費，進而減少垃圾量。"
-    },
-    {
-        "id": "25",
-        "question": "關於台灣自行車產業（如捷安特、美利達），下列敘述何者正確？",
-        "options": ["只能幫國外代工", "已建立自我品牌並享譽國際", "產量世界第一但品質不佳", "工廠都已外移"],
-        "answer": "已建立自我品牌並享譽國際",
-        "explanation": "台灣自行車產業已成功從代工轉型為國際知名的自我品牌。"
-    },
-    {
-        "id": "26",
-        "question": "戰後初期「耕者有其田」政策實施後，對地主產生了什麼影響？",
-        "options": ["土地增加，成為大富翁", "部分地主將補償金轉投資工商業", "地主全部破產", "地主被迫離開台灣"],
-        "answer": "部分地主將補償金轉投資工商業",
-        "explanation": "政府徵收土地給予補償，引導地主資金轉向工業發展。"
-    },
-    {
-        "id": "27",
-        "question": "高雄煉油廠（中油）雖然帶動經濟發展，但也曾引發居民抗議，主要原因為何？",
-        "options": ["產品賣太貴", "造成嚴重的環境汙染與工安問題", "不聘用當地人", "工廠佔地太小"],
-        "answer": "造成嚴重的環境汙染與工安問題",
-        "explanation": "石化工業雖帶來經濟效益，但也伴隨空氣、水汙染及工安風險。"
-    },
-    {
-        "id": "28",
-        "question": "政府推動「地方創生」與「青年返鄉」主要是為了解決什麼問題？",
-        "options": ["都市人口過多", "鄉村人口老化與外流", "工廠缺工", "學校招生不足"],
-        "answer": "鄉村人口老化與外流",
-        "explanation": "透過鼓勵青年返鄉創業，為鄉村注入新活力，解決老化問題。"
-    },
-    {
-        "id": "29",
-        "question": "「海綿城市」的概念主要應用於解決什麼問題？",
-        "options": ["空氣汙染", "都市淹水與排水問題", "交通堵塞", "噪音問題"],
-        "answer": "都市淹水與排水問題",
-        "explanation": "利用透水鋪面、滯洪池等設施，讓城市像海綿一樣吸水、保水。"
-    },
-    {
-        "id": "30",
-        "question": "早期女性就業人口大幅增加，主要跟哪一種產業的發展有關？",
-        "options": ["重工業", "加工出口區的輕工業（如紡織、電子）", "農業", "漁業"],
-        "answer": "加工出口區的輕工業（如紡織、電子）",
-        "explanation": "加工出口區需要大量細心的勞動力，吸引許多女性進入職場。"
-    },
-    {
-        "id": "31",
-        "question": "台灣第一條高速公路是哪一條？",
-        "options": ["國道3號", "國道5號", "中山高速公路 (國道1號)", "國道6號"],
-        "answer": "中山高速公路 (國道1號)",
-        "explanation": "中山高速公路是十大建設之一，為台灣首條高速公路。"
-    },
-    {
-        "id": "32",
-        "question": "下列哪一種行為可能導致「行人地獄」的負面稱號？",
-        "options": ["禮讓行人", "車輛不禮讓行人，違規停車阻礙通道", "遵守交通規則", "設置無障礙坡道"],
-        "answer": "車輛不禮讓行人，違規停車阻礙通道",
-        "explanation": "汽機車不禮讓、人行道被占用等問題，導致台灣曾被外媒評為行人地獄。"
-    },
-    {
-        "id": "33",
-        "question": "為了平衡區域發展，除了新竹之外，政府後來又在哪裡設立了科學園區？",
-        "options": ["基隆、宜蘭", "中部（臺中）、南部（臺南、高雄）", "花蓮、臺東", "澎湖、金門"],
-        "answer": "中部（臺中）、南部（臺南、高雄）",
-        "explanation": "後續增設了中部科學園區（中科）與南部科學園區（南科）。"
-    },
-    {
-        "id": "34",
-        "question": "工業化過程中，哪一種能源危機曾重創全球經濟？",
-        "options": ["煤炭危機", "石油危機", "太陽能危機", "核能危機"],
-        "answer": "石油危機",
-        "explanation": "民國六十年代，西亞戰爭導致石油價格暴漲，引發能源危機。"
-    },
-    {
-        "id": "35",
-        "question": "下列哪一個組合屬於「跨縣市生活圈」的例子？",
-        "options": ["臺北市與花蓮縣", "臺南市、高雄市與屏東縣", "雲林縣與臺東縣", "臺中市與宜蘭縣"],
-        "answer": "臺南市、高雄市與屏東縣",
-        "explanation": "因地理位置相鄰且交通便利，南高屏形成緊密的生活圈。"
-    },
-    {
-        "id": "36",
-        "question": "關於戰後台灣經濟發展的順序，下列何者正確？",
-        "options": ["科技業 → 重工業 →農業", "農業 → 輕工業 → 重工業 → 高科技產業", "重工業 → 農業 → 科技業", "農業 → 科技業 → 重工業"],
-        "answer": "農業 → 輕工業 → 重工業 → 高科技產業",
-        "explanation": "發展脈絡：務農 → 民生輕工業(加工出口) → 十大建設(重工業) → 科學園區(高科技)。"
-    },
-    {
-        "id": "37",
-        "question": "下列何者是「都市」的主要特徵？",
-        "options": ["人口稀少", "以農業為主", "人口密集，工商業發達", "自然景觀豐富"],
-        "answer": "人口密集，工商業發達",
-        "explanation": "都市化程度高，人口與產業活動集中。"
-    },
-    {
-        "id": "38",
-        "question": "民眾為了什麼原因會選擇從都市搬到郊區或衛星市鎮？",
-        "options": ["都市房價過高，生活成本壓力大", "都市工作機會太少", "郊區交通比較擁擠", "都市沒有學校"],
-        "answer": "都市房價過高，生活成本壓力大",
-        "explanation": "高房價與擁擠是都市推力，促使人口外溢到周邊城市。"
-    },
-    {
-        "id": "39",
-        "question": "關於「MIT」產品，下列敘述何者錯誤？",
-        "options": ["代表台灣製造(Made in Taiwan)", "品質受到國際肯定", "只有科技產品才是MIT", "包含毛巾、自行車、電腦等"],
-        "answer": "只有科技產品才是MIT",
-        "explanation": "MIT產品範圍廣泛，包含傳產（如毛巾、襪子）到高科技產品。"
-    },
-    {
-        "id": "40",
-        "question": "科學園區的擴建雖然增加就業，但也常面臨什麼爭議？",
-        "options": ["產品沒人買", "土地徵收引發居民抗爭", "交通太過順暢", "不需要用水用電"],
-        "answer": "土地徵收引發居民抗爭",
-        "explanation": "擴廠需地，常涉及徵收農地或拆遷民宅，引發居住權與開發的衝突。"
-    },
-    {
-        "id": "41",
-        "question": "戰後初期，政府實施「三七五減租」，規定地租不得超過全年收穫量的多少？",
-        "options": ["37.5%", "50%", "75%", "10%"],
-        "answer": "37.5%",
-        "explanation": "顧名思義，將地租上限訂為千分之三百七十五（37.5%）。"
-    },
-    {
-        "id": "42",
-        "question": "民國四十年代，台灣民生工業發展的基礎項目不包含下列何者？",
-        "options": ["紡織", "塑膠", "食品加工", "人工智慧"],
-        "answer": "人工智慧",
-        "explanation": "人工智慧是現代科技，四十年代以紡織、塑膠、食品加工等輕工業為主。"
-    },
-    {
-        "id": "43",
-        "question": "「石門水庫」是在哪個時期興建的重要水利設施？",
-        "options": ["清朝時期", "日治時期", "民國四十年代（美援時期）", "民國九十年代"],
-        "answer": "民國四十年代（美援時期）",
-        "explanation": "石門水庫於民國40年代興建，具有灌溉、發電、防洪、給水等多重功能。"
-    },
-    {
-        "id": "44",
-        "question": "高科技產業（如晶圓製造）在發展過程中，常與農業發生什麼資源的競爭？",
-        "options": ["爭奪陽光", "爭奪水資源（工農搶水）", "爭奪肥料", "爭奪種子"],
-        "answer": "爭奪水資源（工農搶水）",
-        "explanation": "半導體與面板業需水量大，枯水期常需調撥農業用水，引發爭議。"
-    },
-    {
-        "id": "45",
-        "question": "下列哪一種方式可以減少都市的「熱島效應」？",
-        "options": ["大量興建高樓大廈", "增加綠地與公園", "全面鋪設柏油路", "大量使用冷氣"],
-        "answer": "增加綠地與公園",
-        "explanation": "綠地能調節氣溫，減少水泥建築吸熱造成的熱島效應。"
-    },
-    {
-        "id": "46",
-        "question": "關於戰後初期臺灣的經濟狀況，下列描述何者正確？",
-        "options": ["經濟繁榮，物資充裕", "百業蕭條，物資缺乏，物價高漲", "科技領先全球", "已經是已開發國家"],
-        "answer": "百業蕭條，物資缺乏，物價高漲",
-        "explanation": "戰後初期受戰爭影響，生產停頓，物資極度缺乏，導致惡性通膨。"
-    },
-    {
-        "id": "47",
-        "question": "「麵粉袋做內褲」是台灣哪個時期的集體記憶？",
-        "options": ["日治時期", "美援時期", "十大建設時期", "科學園區時期"],
-        "answer": "美援時期",
-        "explanation": "美援時期物資缺乏，民眾利用印有中美合作圖案的麵粉袋改製衣物。"
-    },
-    {
-        "id": "48",
-        "question": "下列哪一項不是都市常見的公共設施？",
-        "options": ["捷運站", "大型醫院（醫學中心）", "百貨公司", "大片農田"],
-        "answer": "大片農田",
-        "explanation": "農田是鄉村景觀，都市土地利用以住宅、商業、公共設施為主。"
-    },
-    {
-        "id": "49",
-        "question": "為了讓身心障礙者與長者也能方便行動，街道設計應包含什麼？",
-        "options": ["更多的階梯", "無障礙坡道與人行道", "更窄的騎樓", "路障"],
-        "answer": "無障礙坡道與人行道",
-        "explanation": "通用設計與無障礙空間能包容不同族群的需求。"
-    },
-    {
-        "id": "50",
-        "question": "現在的高速公路收費方式已經演變為？",
-        "options": ["人工收費亭", "回數票", "電子計程收費 (eTag)", "完全免費"],
-        "answer": "電子計程收費 (eTag)",
-        "explanation": "隨著科技進步，國道已全面實施電子計程收費。"
-    }
-];
+        { id: 1, question: "為了協助鄉村發展，解決人口外移與經濟問題，近年來提出了什麼做法？", options: ["地方創生", "都市更新", "全面工業化", "限制人口流動"], answer: "地方創生" },
+        { id: 2, question: "文中提到的創生農村，使用什麼圖案來裝飾稻田吸引遊客？", options: ["貓的卡通圖案", "狗的卡通圖案", "熊的卡通圖案", "兔子的卡通圖案"], answer: "貓的卡通圖案" },
+        { id: 3, question: "下列哪一項不是鄉村振興可能帶來的好處？", options: ["年輕人紛紛離開鄉村到都市發展", "增加農產品的銷售", "創造當地就業機會", "改善鄉村的經濟狀況"], answer: "年輕人紛紛離開鄉村到都市發展" },
+        { id: 4, question: "媽祖信仰的起源與下列何者關係最密切？", options: ["海神保佑航海平安", "山神保佑狩獵", "農業神保佑豐收", "商業神保佑賺錢"], answer: "海神保佑航海平安" },
+        { id: 5, question: "苗栗通霄白沙屯媽祖進香的終點是哪裡？", options: ["雲林北港朝天宮", "台中大甲鎮瀾宮", "彰化鹿港天后宮", "台南南鯤鯓代天府"], answer: "雲林北港朝天宮" },
+        { id: 6, question: "白沙屯媽祖的神轎因為行動迅速且路線不定，被信徒暱稱為什麼？", options: ["粉紅超跑", "紅色法拉利", "黃色閃電", "神威戰車"], answer: "粉紅超跑" },
+        { id: 7, question: "「進香」活動中，信眾會進行什麼儀式來祈求平安？", options: ["鑽轎下", "跳火圈", "爬刀梯", "過五關"], answer: "鑽轎下" },
+        { id: 8, question: "傳統的「農民曆」是依據什麼自然規律制定的？", options: ["太陽與月亮", "只有太陽", "只有月亮", "星星的位置"], answer: "太陽與月亮" },
+        { id: 9, question: "農曆每月初一被稱為什麼？", options: ["朔", "望", "弦", "晦"], answer: "朔" },
+        { id: 10, question: "一年中白天最長的日子是哪一個節氣？", options: ["夏至", "冬至", "春分", "秋分"], answer: "夏至" },
+        { id: 11, question: "一年中夜晚最長，且有吃湯圓習俗的節氣是？", options: ["冬至", "夏至", "立冬", "大雪"], answer: "冬至" },
+        { id: 12, question: "故宮博物院的文物原本收藏於哪裡？", options: ["紫禁城", "頤和園", "長城", "圓明園"], answer: "紫禁城" },
+        { id: 13, question: "故宮文物當年為何要進行大規模遷移？", options: ["為了躲避戰亂", "為了巡迴展覽", "為了更換庫房", "為了拍賣籌款"], answer: "為了躲避戰亂" },
+        { id: 14, question: "下列哪一項是國立故宮博物院的知名館藏？", options: ["翠玉白菜", "蒙娜麗莎", "最後的晚餐", "沉思者"], answer: "翠玉白菜" },
+        { id: 15, question: "下列哪一個是台北市將舊工廠轉型為文創園區的例子？", options: ["松山文創園區", "駁二藝術特區", "審計新村", "鐵花村"], answer: "松山文創園區" },
+        { id: 16, question: "高雄的「駁二藝術特區」原本是什麼建築？", options: ["港口倉庫", "軍事碉堡", "菸酒工廠", "糖廠"], answer: "港口倉庫" },
+        { id: 17, question: "台中「審計新村」和台北「四四南村」是哪種類型的古蹟再利用？", options: ["眷村", "工廠", "倉庫", "車站"], answer: "眷村" },
+        { id: 18, question: "為了因應高齡化社會，政府與社福團體合作設立了什麼機構？", options: ["社區托老中心", "兒童遊樂園", "青少年活動中心", "職業訓練所"], answer: "社區托老中心" },
+        { id: 19, question: "在社區托老中心，安排長者進行剪紙、繪畫等活動屬於哪類？", options: ["輔療活動", "餐飲照顧", "健康促進", "居家服務"], answer: "輔療活動" },
+        { id: 20, question: "南投戲院透過整修與轉型，成為了當地的什麼中心？", options: ["文化傳播中心", "政治運作中心", "科技研發中心", "軍事指揮中心"], answer: "文化傳播中心" },
+        { id: 21, question: "人口外移導致區域發展不均，政府應該採取什麼態度？", options: ["積極干涉並協助", "完全不予理會", "鼓勵大家搬離", "禁止任何人搬家"], answer: "積極干涉並協助" },
+        { id: 22, question: "關於老舊建築的保存，下列敘述何者正確？", options: ["承載過往回憶應適度保存", "只為了懷舊沒有實際意義", "全部拆除蓋大樓最好", "只有政府可以決定去留"], answer: "承載過往回憶應適度保存" },
+        { id: 23, question: "早期漢人的生活作息主要依據什麼？", options: ["自然運作與農民曆", "手錶與鬧鐘", "火車時刻表", "網路時間"], answer: "自然運作與農民曆" },
+        { id: 24, question: "如果無法親自前往博物館，現代科技提供了什麼服務？", options: ["線上展覽服務", "免費機票抽獎", "文物宅配到府", "複製人導覽"], answer: "線上展覽服務" },
+        { id: 25, question: "人口流失嚴重的鄉鎮，通常會面臨什麼問題？", options: ["醫療與公共設施不足", "交通過度擁擠", "房價過高", "空氣汙染嚴重"], answer: "醫療與公共設施不足" },
+        { id: 26, question: "面對在地人口高齡化，政府可以推動什麼服務？", options: ["長期照顧服務", "鼓勵移民國外", "限制老人外出", "減少醫療預算"], answer: "長期照顧服務" },
+        { id: 27, question: "公共藝術只能在美術館看到嗎？", options: ["不是，捷運站等公共空間也有", "是，一定要買票進去", "是，只有專家能看", "不是，只能在學校看到"], answer: "不是，捷運站等公共空間也有" },
+        { id: 28, question: "台灣的佛教團體除了傳教，也積極參與什麼活動？", options: ["社會救助與慈善", "政治選舉", "軍事訓練", "商業壟斷"], answer: "社會救助與慈善" },
+        { id: 29, question: "親子一起體驗手工技藝活動，主要有什麼好處？", options: ["增進親子情感", "增加家庭收入", "可以參加比賽", "應付學校作業"], answer: "增進親子情感" },
+        { id: 30, question: "不同的族群與文化，計算時間的方式都一樣嗎？", options: ["不一樣，各文化因地制宜", "完全一樣，全世界統一", "只有漢人有曆法", "只有現代人計算時間"], answer: "不一樣，各文化因地制宜" },
+        { id: 31, question: "小莉經常引用《聖經》典故，她可能信奉什麼宗教？", options: ["基督宗教", "佛教", "道教", "伊斯蘭教"], answer: "基督宗教" },
+        { id: 32, question: "年久失修的建築物，為什麼不建議隨意進入探險？", options: ["可能有安全疑慮", "裡面有鬼怪", "會被警察抓", "會破壞風水"], answer: "可能有安全疑慮" },
+        { id: 33, question: "台灣民間信仰的特色是什麼？", options: ["融合包容，包含佛道教儀式", "單一排外，只信一種神", "完全照抄國外宗教", "禁止偶像崇拜"], answer: "融合包容，包含佛道教儀式" },
+        { id: 34, question: "「開齋節」是哪一個宗教的重大節日？", options: ["伊斯蘭教", "佛教", "道教", "基督宗教"], answer: "伊斯蘭教" },
+        { id: 35, question: "越來越多企業認為留住在地青年是什麼？", options: ["重要的社會責任", "浪費錢的行為", "政府的事與企業無關", "會降低公司競爭力"], answer: "重要的社會責任" },
+        { id: 36, question: "嘉義縣為了留住青年，政府設置了什麼機構輔導創業？", options: ["工作站", "警察局", "養老院", "大型工廠"], answer: "工作站" },
+        { id: 37, question: "「東港迎王平安祭典」中，「燒王船」的主要目的是什麼？", options: ["送瘟疫離開、祈求平安", "祭拜祖先", "慶祝豐收", "炫耀財富"], answer: "送瘟疫離開、祈求平安" },
+        { id: 38, question: "台灣現行的標準時間制度，學校通常使用什麼提醒上下課？", options: ["鐘聲", "搖鈴", "擊鼓", "廣播"], answer: "鐘聲" },
+        { id: 39, question: "屏東縣的農民為了轉型，將檳榔樹改種成什麼作物？", options: ["可可樹", "椰子樹", "橡膠樹", "咖啡樹"], answer: "可可樹" },
+        { id: 40, question: "國立台灣博物館的建築風格是哪一種？", options: ["歐洲風格", "中國宮殿風格", "日式木造風格", "現代極簡風格"], answer: "歐洲風格" },
+        { id: 41, question: "布農族人傳統上將重要活動刻在什麼上面？", options: ["木板（木刻畫曆）", "金屬板", "石頭", "竹簡"], answer: "木板（木刻畫曆）" },
+        { id: 42, question: "近年來台灣信仰伊斯蘭教的人數增加，主要原因為何？", options: ["新住民與移工引入", "政府強制推廣", "學校教育規定", "道教徒改信"], answer: "新住民與移工引入" },
+        { id: 43, question: "日治時期總督府建造博物館（現台博館）的主要目的是？", options: ["展示治理成果", "融入中華文化", "推廣基督教", "單純休閒娛樂"], answer: "展示治理成果" },
+        { id: 44, question: "農民曆除了農耕，還常被用來做什麼？", options: ["決定婚喪喜慶日期", "預測股市漲跌", "查詢火車時刻", "計算數學作業"], answer: "決定婚喪喜慶日期" },
+        { id: 45, question: "偏鄉小學學生減少，主要原因通常是？", options: ["人口外移與少子化", "公車路線取消", "學校教學品質差", "校舍過於老舊"], answer: "人口外移與少子化" },
+        { id: 46, question: "卑南族傳統年祭現在多選在何時舉辦？", options: ["12月31日（跨年連假）", "農曆春節", "中秋節", "端午節"], answer: "12月31日（跨年連假）" },
+        { id: 47, question: "青年培力工作站的主要設立者是誰？", options: ["政府", "私人企業", "慈善團體", "外國組織"], answer: "政府" },
+        { id: 48, question: "政府在重大工程中設置公共藝術，主要目的是？", options: ["美化環境並連結在地文化", "消化預算", "阻擋行人通行", "增加工程難度"], answer: "美化環境並連結在地文化" },
+        { id: 49, question: "如果想了解古代人類的生活與文物，最適合去哪裡？", options: ["博物館", "動物園", "遊樂園", "百貨公司"], answer: "博物館" },
+        { id: 50, question: "早期農業社會，打更人每幾小時報時一次？", options: ["2小時", "1小時", "3小時", "4小時"], answer: "2小時" },
+        { id: 51, question: "現代標準時間引進後，一天被劃分為幾小時？", options: ["24小時", "12小時", "10小時", "100小時"], answer: "24小時" },
+        { id: 52, question: "巡迴醫療車主要服務的對象是？", options: ["偏鄉地區居民", "都市豪宅區", "工業區員工", "國外觀光客"], answer: "偏鄉地區居民" },
+        { id: 53, question: "保存老舊建築的意義不包含下列哪一項？", options: ["增加都市人口密度", "有利文化傳承", "見證歷史發展", "保留集體回憶"], answer: "增加都市人口密度" },
+        { id: 54, question: "企業家若想回饋故鄉，協助地方轉型，最適合的做法是？", options: ["與在地青年合作推出特色商品", "親自下田耕種", "把工廠全部遷走", "發錢給居民然後離開"], answer: "與在地青年合作推出特色商品" },
+        { id: 55, question: "布農族的木刻畫曆，主要依據什麼作物的生長來紀錄？", options: ["小米", "稻米", "玉米", "地瓜"], answer: "小米" },
+        { id: 56, question: "大航海時代，是誰將基督宗教傳入台灣？", options: ["荷蘭與西班牙傳教士", "英國與法國商人", "日本僧侶", "美國士兵"], answer: "荷蘭與西班牙傳教士" },
+        { id: 57, question: "台灣人口近年呈現負成長（減少）的縣市，通常具有什麼特徵？", options: ["以農業為主", "工商業發達", "科技園區林立", "交通最便利"], answer: "以農業為主" },
+        { id: 58, question: "伊斯蘭教的主要經典是？", options: ["古蘭經", "聖經", "金剛經", "道德經"], answer: "古蘭經" },
+        { id: 59, question: "促進地方永續發展最好的方式是？", options: ["與居民討論達成共識", "全部拆除蓋新大樓", "完全禁止任何開發", "政府單方面決定"], answer: "與居民討論達成共識" },
+        { id: 60, question: "推動「課後照顧」的主要目的是為了解決什麼問題？", options: ["兒童缺乏父母陪伴", "老人無人照顧", "學校教室太多", "老師薪水太少"], answer: "兒童缺乏父母陪伴" },
+        { id: 61, question: "台灣對於穆斯林（伊斯蘭教徒）採取了什麼友善措施？", options: ["設置祈禱室", "限制入境", "禁止穿傳統服飾", "強迫改信佛教"], answer: "設置祈禱室" },
+        { id: 62, question: "苗栗泰安鄉透過修繕登山步道吸引遊客，是利用了什麼特色？", options: ["自然生態", "傳統工藝", "宗教祭典", "現代科技"], answer: "自然生態" },
+        { id: 63, question: "基督徒每週日通常會去哪裡？", options: ["教堂", "寺廟", "清真寺", "道觀"], answer: "教堂" },
+        { id: 64, question: "台灣人口分布不均，人口大量流失的鄉鎮約佔全台面積的多少？", options: ["七成", "三成", "一成", "九成"], answer: "七成" },
+        { id: 65, question: "台灣民間信仰主要融合了哪兩個宗教的儀式？", options: ["佛教與道教", "基督教與天主教", "伊斯蘭教與猶太教", "道教與基督教"], answer: "佛教與道教" },
+        { id: 66, question: "彰化南郭郡守官舍的保存，是由誰共同推動的？", options: ["國小師生與居民", "外國觀光客", "房地產建商", "軍隊"], answer: "國小師生與居民" },
+        { id: 67, question: "關於東港迎王平安祭典，下列敘述何者正確？", options: ["吸引遊客帶來觀光收益", "主要是為了慶祝過年", "已經沒有人參加了", "只有外國人會去"], answer: "吸引遊客帶來觀光收益" },
+        { id: 68, question: "早期農業社會，農民若在農閒時參加陣頭練習，有什麼好處？", options: ["鍛鍊身體保衛家園", "可以賺大錢", "不用繳稅", "可以當官"], answer: "鍛鍊身體保衛家園" },
+        { id: 69, question: "埔里道教「祈安清醮法會」期間，會進行什麼特殊的活動？", options: ["封山禁水保護環境", "舉辦馬拉松", "全鎮烤肉大會", "施放煙火三天"], answer: "封山禁水保護環境" },
+        { id: 70, question: "魯凱族的教堂將西方元素與什麼結合？", options: ["石板、百合花", "龍柱、石獅子", "清真寺尖塔", "紅磚、燕尾脊"], answer: "石板、百合花" },
+        { id: 71, question: "知名畫作《清明上河圖》收藏於哪個博物館？", options: ["國立故宮博物院", "國立台灣博物館", "國立台灣歷史博物館", "國立台灣美術館"], answer: "國立故宮博物院" },
+        { id: 72, question: "道教的教祖是誰？", options: ["老子（太上老君）", "孔子", "釋迦牟尼", "耶穌"], answer: "老子（太上老君）" },
+        { id: 73, question: "佛教起源於哪裡？", options: ["印度", "中國", "泰國", "日本"], answer: "印度" },
+        { id: 74, question: "國立故宮博物院的建築外觀特色是什麼？", options: ["中國宮殿式建築", "哥德式教堂", "日式神社", "現代玻璃帷幕"], answer: "中國宮殿式建築" },
+        { id: 75, question: "台北清真寺的「喚拜尖塔」有什麼功用？", options: ["提醒穆斯林朝拜", "觀察天氣", "防禦敵人", "發射廣播訊號"], answer: "提醒穆斯林朝拜" },
+        { id: 76, question: "下列何者是布農族整年最盛大的狩獵祭典？", options: ["射耳祭", "豐年祭", "飛魚祭", "矮靈祭"], answer: "射耳祭" },
+        { id: 77, question: "高齡人口比例逐年增加的主要原因是？", options: ["醫療技術進步平均壽命延長", "出生率太高", "外國移民增加", "環境汙染改善"], answer: "醫療技術進步平均壽命延長" },
+        { id: 78, question: "台灣最早的博物館（現國立台灣博物館）建於哪個時期？", options: ["日治時期", "清領時期", "荷治時期", "中華民國時期"], answer: "日治時期" },
+        { id: 79, question: "花蓮「洄遊吧」是由誰創立，推動食魚教育？", options: ["返鄉青年黃紋綺", "當地里長", "政府官員", "外國傳教士"], answer: "返鄉青年黃紋綺" },
+        { id: 80, question: "收藏《南蠻人來朝圖屏風》的是哪裡的博物館？", options: ["日本", "台灣", "荷蘭", "中國"], answer: "日本" },
+        { id: 81, question: "湖口老街的陳偉誠利用什麼來振興地方產業？", options: ["木炭與木酢液", "稻米", "茶葉", "水果"], answer: "木炭與木酢液" },
+        { id: 82, question: "穆斯林每週五會到哪裡進行禮拜？", options: ["清真寺", "教堂", "寺廟", "佛堂"], answer: "清真寺" },
+        { id: 83, question: "天主教神父在台東創立了什麼學校，培育許多專業人才？", options: ["公東高工", "台東大學", "台東高中", "台東商職"], answer: "公東高工" },
+        { id: 84, question: "道士在法會中進行畫符、念咒，主要是為了？", options: ["消災祈福", "表演魔術", "恐嚇信徒", "賺取門票"], answer: "消災祈福" },
+        { id: 85, question: "「虎爺」在台灣民間信仰中，相傳有什麼功能？", options: ["咬錢招財、保佑孩童", "掌管姻緣", "掌管考試", "掌管降雨"], answer: "咬錢招財、保佑孩童" },
+        { id: 86, question: "日治時期為了讓民眾知道時間，總督府實施了什麼報時方式？", options: ["午砲報時", "晨鐘暮鼓", "手機簡訊", "電視廣播"], answer: "午砲報時" },
+        { id: 87, question: "台南鹽水區透過什麼計畫，將老街與藝術結合？", options: ["月之美術館", "太陽馬戲團", "彩虹眷村", "貨櫃市集"], answer: "月之美術館" },
+        { id: 88, question: "台南官田區將廢棄的什麼東西變成了「烏金」（生物炭）？", options: ["菱角殼", "稻草", "甘蔗渣", "椰子殼"], answer: "菱角殼" },
+        { id: 89, question: "戰後中華民國政府將每年的哪一天定為元旦（開國紀念日）？", options: ["1月1日", "10月10日", "12月25日", "2月28日"], answer: "1月1日" },
+        { id: 90, question: "布農族的「除草祭」是為了什麼目的？", options: ["祈求小米成長旺盛", "慶祝豐收", "練習射箭", "祈求下雨"], answer: "祈求小米成長旺盛" },
+        { id: 91, question: "下列哪一種曆法屬於「陰陽合曆」？", options: ["農民曆", "國曆（西曆）", "回曆", "馬雅曆"], answer: "農民曆" },
+        { id: 92, question: "24節氣中的「春分」，代表什麼意義？", options: ["晝夜等長", "白天最長", "夜晚最長", "天氣最熱"], answer: "晝夜等長" },
+        { id: 93, question: "為了讓長者重返職場，政府修法禁止了什麼？", options: ["年齡歧視", "加班", "領薪水", "休假"], answer: "年齡歧視" },
+        { id: 94, question: "台南鹽水除了月津港燈節，還有哪一個知名的傳統活動？", options: ["鹽水蜂炮", "炸寒單", "搶孤", "飆轎"], answer: "鹽水蜂炮" },
+        { id: 95, question: "日治時期，糖廠通常使用什麼聲音來提醒工人上下班？", options: ["水螺（汽笛）聲", "鐘聲", "鼓聲", "炮聲"], answer: "水螺（汽笛）聲" },
+        { id: 96, question: "下列哪一個不是國立台灣博物館收藏的文物？", options: ["翠玉白菜", "台灣番社圖", "藍地黃虎旗", "康熙台灣輿圖"], answer: "翠玉白菜" },
+        { id: 97, question: "下列何者是「地方創生」的主要目標？", options: ["促進人口回流與經濟發展", "將鄉村變成大都市", "全面發展重工業", "放棄農業發展"], answer: "促進人口回流與經濟發展" },
+        { id: 98, question: "「銀髮族俱樂部」或「共食食堂」的主要功能是？", options: ["增加長者社交與互動", "比賽誰吃得多", "免費發放現金", "提供住宿"], answer: "增加長者社交與互動" },
+        { id: 99, question: "布農族人在射耳祭中，會讓誰參與射鹿耳的儀式？", options: ["全體男性（含男童）", "只有長老", "只有女性", "只有外人"], answer: "全體男性（含男童）" },
+        { id: 100, question: "下列哪一個地方曾經是重要的內陸港口，後來因淤積而沒落？", options: ["鹽水月津港", "花蓮港", "基隆港", "高雄港"], answer: "鹽水月津港" },
+        { id: 101, question: "伊斯蘭教發源於哪個地區？", options: ["阿拉伯半島", "印度", "歐洲", "中國"], answer: "阿拉伯半島" },
+        { id: 102, question: "道教認為天地萬物是否都有神明管理？", options: ["是，為多神信仰", "否，只有一位真神", "否，不相信有神", "不一定，看心情"], answer: "是，為多神信仰" },
+        { id: 103, question: "「毛公鼎」屬於哪一類文物？", options: ["銅器", "玉器", "瓷器", "書畫"], answer: "銅器" },
+        { id: 104, question: "「肉形石」看起來像什麼食物？", options: ["東坡肉", "雞腿", "魚排", "漢堡"], answer: "東坡肉" },
+        { id: 105, question: "日治時期，學校最重視培養學生的什麼觀念？", options: ["守時觀念", "賺錢觀念", "宗教觀念", "民主觀念"], answer: "守時觀念" },
+        { id: 106, question: "基督教的《聖經》是哪種宗教的經典？", options: ["基督宗教", "伊斯蘭教", "佛教", "道教"], answer: "基督宗教" },
+        { id: 107, question: "下列哪一個活動最適合用來凝聚社區意識？", options: ["社區校舍認養與改造", "大家一起搬家", "比賽誰家最有錢", "互不往來"], answer: "社區校舍認養與改造" },
+        { id: 108, question: "偏鄉推動「食農教育」可以結合什麼資源？", options: ["在地農產與閒置校園空間", "進口高級食材", "線上遊戲", "補習班教材"], answer: "在地農產與閒置校園空間" },
+        { id: 109, question: "下列哪一種不是博物館的功能？", options: ["販賣假貨", "典藏文物", "學術研究", "展示教育"], answer: "販賣假貨" },
+        { id: 110, question: "「做醮」通常是為了什麼？", options: ["祈求地方平安或謝神", "慶祝生日", "選舉造勢", "商業促銷"], answer: "祈求地方平安或謝神" },
+        { id: 111, question: "下列哪一個不是台灣民間信仰常見的神明？", options: ["阿拉", "媽祖", "土地公", "關聖帝君"], answer: "阿拉" },
+        { id: 112, question: "「南蠻人來朝圖屏風」描繪的是哪個時代的貿易情景？", options: ["大航海時代", "清朝", "日治時期", "民國時期"], answer: "大航海時代" },
+        { id: 113, question: "下列何者是台灣人口分布的特徵？", options: ["西部多於東部", "東部多於西部", "山區多於平原", "分布非常均勻"], answer: "西部多於東部" },
+        { id: 114, question: "「社區營造」強調誰的參與？", options: ["在地居民", "只有政府官員", "只有外地遊客", "只有建商"], answer: "在地居民" },
+        { id: 115, question: "如果要查詢「宜嫁娶」的日子，應該看哪一種曆法？", options: ["農民曆", "西曆", "回曆", "佛曆"], answer: "農民曆" },
+        { id: 116, question: "「日出而作，日入而息」是形容哪個時代的生活？", options: ["早期農業社會", "現代工業社會", "資訊社會", "未來社會"], answer: "早期農業社會" },
+        { id: 117, question: "下列何者不是「地方創生」的案例？", options: ["大量興建高爾夫球場", "新竹湖口木酢達人", "花蓮七星潭洄遊吧", "屏東可可產業"], answer: "大量興建高爾夫球場" },
+        { id: 118, question: "台灣的「標準時間」是參考哪條經線制定的？", options: ["東經120度", "東經135度", "本初子午線", "國際換日線"], answer: "東經120度" },
+        { id: 119, question: "博物館的「語音導覽」有什麼功能？", options: ["解說展品內容", "播放流行音樂", "訂購午餐", "呼叫警衛"], answer: "解說展品內容" },
+        { id: 120, question: "下列哪一種行為有助於保存在地文化？", options: ["參與在地文史工作坊", "隨意塗鴉古蹟", "拆除所有舊房子", "嘲笑傳統習俗"], answer: "參與在地文史工作坊" },
+        { id: 121, question: "「少子化」對學校最直接的影響是？", options: ["減班或廢校", "學費降低", "操場變大", "老師變多"], answer: "減班或廢校" },
+        { id: 122, question: "「獨居老人」最需要的協助通常是？", options: ["關懷訪視與送餐", "贈送智慧型手機", "提供出國旅遊", "教導投資股票"], answer: "關懷訪視與送餐" },
+        { id: 123, question: "下列哪一種宗教不燒香、不拜偶像？", options: ["基督宗教", "道教", "佛教", "民間信仰"], answer: "基督宗教" },
+        { id: 124, question: "穆斯林在飲食上有什麼禁忌？", options: ["不吃豬肉", "不吃牛肉", "不吃雞肉", "不吃海鮮"], answer: "不吃豬肉" },
+        { id: 125, question: "「豐收祭」在布農族祭典中，通常是在何時舉行？", options: ["收割小米前", "播種後", "打獵前", "過年時"], answer: "收割小米前" },
+        { id: 126, question: "下列哪一項是博物館與國外交流的方式？", options: ["借展與交換展覽", "互相併購", "交換館長", "互派警衛"], answer: "借展與交換展覽" },
+        { id: 127, question: "「戒嚴通行臂章」反映了台灣哪個時期的歷史？", options: ["戰後中華民國時期（戒嚴時期）", "日治時期", "清領時期", "荷治時期"], answer: "戰後中華民國時期（戒嚴時期）" },
+        { id: 128, question: "「台灣番社圖」主要記錄了誰的生活情形？", options: ["平埔族群", "客家人", "日本人", "荷蘭人"], answer: "平埔族群" },
+        { id: 129, question: "台南「正義國小」廢校後，被改造成什麼用途？", options: ["社區長照據點與老人食堂", "百貨公司", "KTV", "垃圾掩埋場"], answer: "社區長照據點與老人食堂" },
+        { id: 130, question: "為了讓都市景觀更美觀，政府規定重大工程需設置？", options: ["公共藝術", "巨大招牌", "更多停車位", "圍牆"], answer: "公共藝術" },
+        { id: 131, question: "「新住民」對台灣社會有什麼正面影響？", options: ["帶來多元文化與勞動力", "造成社會混亂", "搶走所有工作", "沒有任何影響"], answer: "帶來多元文化與勞動力" },
+        { id: 132, question: "農民曆上的「節氣」主要是根據什麼制定的？", options: ["太陽運行的位置", "月亮的圓缺", "潮汐變化", "皇帝的生日"], answer: "太陽運行的位置" },
+        { id: 133, question: "台灣高鐵的通車，對生活帶來什麼改變？", options: ["縮短南北往返時間", "增加開車時間", "減少旅遊機會", "讓火車停駛"], answer: "縮短南北往返時間" },
+        { id: 134, question: "「週休二日」制度實施後，對生活有何影響？", options: ["休閒旅遊需求增加", "工作時間變長", "上課時間變多", "收入減少"], answer: "休閒旅遊需求增加" },
+        { id: 135, question: "下列哪一個不是解決城鄉差距的方法？", options: ["把偏鄉資源全部撤走", "推動地方創生", "改善偏鄉交通", "提升偏鄉醫療"], answer: "把偏鄉資源全部撤走" },
+        { id: 136, question: "「文創產業」的核心價值是什麼？", options: ["文化創意與加值", "大量製造廉價品", "完全模仿國外", "只賣古董"], answer: "文化創意與加值" },
+        { id: 137, question: "下列哪一種是友善環境的捕魚方式？", options: ["定置漁網（如洄遊吧推廣）", "炸魚", "毒魚", "底拖網"], answer: "定置漁網（如洄遊吧推廣）" },
+        { id: 138, question: "古蹟修復時，最重要的原則是？", options: ["修舊如舊，保存原貌", "全部換新材料", "塗上鮮豔油漆", "改建成大樓"], answer: "修舊如舊，保存原貌" },
+        { id: 139, question: "下列何者是現代公民應具備的素養？", options: ["尊重多元文化", "歧視弱勢族群", "只顧自己利益", "破壞公共設施"], answer: "尊重多元文化" },
+        { id: 140, question: "「長照2.0」政策主要是為了照顧誰？", options: ["失能或失智的長者", "幼兒園兒童", "大學生", "上班族"], answer: "失能或失智的長者" },
+        { id: 141, question: "下列哪一個不是台南鹽水的特色？", options: ["熱氣球嘉年華", "月津港燈節", "八角樓", "鹽水蜂炮"], answer: "熱氣球嘉年華" },
+        { id: 142, question: "清真寺內通常看不到什麼？", options: ["神像或偶像", "地毯", "可蘭經", "朝拜方向標示"], answer: "神像或偶像" },
+        { id: 143, question: "媽祖的左右護法是？", options: ["千里眼與順風耳", "七爺與八爺", "金童與玉女", "龜蛇二將"], answer: "千里眼與順風耳" },
+        { id: 144, question: "台灣原住民族的祭典通常與什麼有關？", options: ["農耕與狩獵", "政治選舉", "商業買賣", "科技發明"], answer: "農耕與狩獵" },
+        { id: 145, question: "「做十六歲」是哪個地方特有的成年禮習俗？", options: ["台南", "台北", "台中", "高雄"], answer: "台南" },
+        { id: 146, question: "下列哪一項是解決人口老化的正確態度？", options: ["營造高齡友善環境", "視老人為負擔", "禁止老人出門", "強迫老人退休"], answer: "營造高齡友善環境" },
+        { id: 147, question: "「古蹟」與「歷史建築」的差別主要在於？", options: ["法定身分與保存強度的不同", "好不好看", "大不大", "有沒有人住"], answer: "法定身分與保存強度的不同" },
+        { id: 148, question: "下列何者是「無形文化資產」？", options: ["傳統表演藝術（如歌仔戲）", "總統府建築", "清代城門", "老樹"], answer: "傳統表演藝術（如歌仔戲）" },
+        { id: 149, question: "參與「進香」活動時，應保持什麼態度？", options: ["虔誠與尊重", "嘻皮笑臉", "隨地丟垃圾", "推擠插隊"], answer: "虔誠與尊重" },
+        { id: 150, question: "下列哪一個是「博物館」的英文？", options: ["Museum", "Library", "School", "Hospital"], answer: "Museum" },
+        { id: 151, question: "「地方創生」強調「地、產、人」三位一體，其中「人」指的是？", options: ["返鄉青年與在地居民", "外國遊客", "中央官員", "機器人"], answer: "返鄉青年與在地居民" },
+        { id: 152, question: "台南市將廢棄的菱角殼再利用，符合什麼環保概念？", options: ["循環經濟", "用完即丟", "過度包裝", "消耗資源"], answer: "循環經濟" },
+        { id: 153, question: "下列哪一個節日是依據「國曆」放假？", options: ["元旦（1月1日）", "春節", "端午節", "中秋節"], answer: "元旦（1月1日）" },
+        { id: 154, question: "「平安符」在民間信仰中的作用是？", options: ["保佑平安", "當作裝飾", "可以吃", "當作貨幣"], answer: "保佑平安" },
+        { id: 155, question: "原住民族在傳統祭典期間，若遇到上班日，依規定可以？", options: ["放假一天", "不能放假", "必須加班", "扣薪水"], answer: "放假一天" },
+        { id: 156, question: "下列哪一個博物館位於台南，專門展示台灣歷史？", options: ["國立台灣歷史博物館", "國立故宮博物院", "國立台灣美術館", "奇美博物館"], answer: "國立台灣歷史博物館" },
+        { id: 157, question: "下列哪一個是日治時期留下的古蹟？", options: ["總統府", "紅毛城（荷西/清）", "安平古堡（荷/清）", "赤崁樓（荷/清）"], answer: "總統府" },
+        { id: 158, question: "「社區營造」成功與否的關鍵在於？", options: ["居民的凝聚力", "政府補助多少錢", "蓋了多少新房子", "上了多少次新聞"], answer: "居民的凝聚力" },
+        { id: 159, question: "關於「偏鄉教育」，下列敘述何者正確？", options: ["應結合在地特色發展", "應該全部廢除", "只能讀課本不能做別的", "不需要老師"], answer: "應結合在地特色發展" },
+        { id: 160, question: "下列哪一個是台灣常見的「公共服務」？", options: ["圖書館", "KTV", "電影院", "網咖"], answer: "圖書館" },
+        { id: 161, question: "遇到地震時，保護古蹟的首要措施是？", options: ["人員避難優先", "用身體擋住柱子", "趕快把古蹟搬走", "祈禱它不會倒"], answer: "人員避難優先" },
+        { id: 162, question: "「數位典藏」對博物館有什麼好處？", options: ["永久保存資料並利於傳播", "可以把文物丟掉", "讓電腦中毒", "增加電費"], answer: "永久保存資料並利於傳播" },
+        { id: 163, question: "下列哪一個不是解決「少子化」的對策？", options: ["提高學費", "提供育兒津貼", "廣設公托", "友善職場環境"], answer: "提高學費" },
+        { id: 164, question: "「老屋新生」的案例中，常將老屋改建成？", options: ["咖啡廳或文創商店", "垃圾場", "監獄", "工廠"], answer: "咖啡廳或文創商店" },
+        { id: 165, question: "台灣的「宮廟文化」中，常見的表演活動是？", options: ["陣頭", "芭蕾舞", "交響樂", "相聲"], answer: "陣頭" },
+        { id: 166, question: "「博愛座」的設置主要是為了？", options: ["禮讓老弱婦孺", "給VIP坐", "裝飾車廂", "給司機坐"], answer: "禮讓老弱婦孺" },
+        { id: 167, question: "下列哪一個是「永續發展」的概念？", options: ["既滿足現代需求又不損害後代", "為了賺錢不顧環境", "用完資源就移民", "完全不使用任何資源"], answer: "既滿足現代需求又不損害後代" },
+        { id: 168, question: "在博物館參觀時，應該遵守什麼禮儀？", options: ["輕聲細語，不觸摸展品", "大聲喧嘩", "奔跑嬉戲", "用閃光燈拍照"], answer: "輕聲細語，不觸摸展品" },
+        { id: 169, question: "「志工」的主要精神是？", options: ["服務與奉獻", "賺取薪水", "追求名利", "打發時間"], answer: "服務與奉獻" },
+        { id: 170, question: "下列哪一種行為屬於「文化創新」？", options: ["將傳統圖騰融入現代設計", "完全照抄古代作品", "拒絕使用新科技", "禁止外國文化進入"], answer: "將傳統圖騰融入現代設計" },
+        { id: 171, question: "「性別平等」在職場上的表現是？", options: ["同工同酬", "男女薪資不同", "只錄用男性", "女性升遷受限"], answer: "同工同酬" },
+        { id: 172, question: "遇到文化衝突時，最好的解決方式是？", options: ["溝通與包容", "暴力相向", "互相謾罵", "強迫對方改變"], answer: "溝通與包容" },
+        { id: 173, question: "「社會福利」的主要目的是？", options: ["保障國民基本生活", "讓人變懶惰", "浪費國家稅收", "圖利特定廠商"], answer: "保障國民基本生活" },
+        { id: 174, question: "下列哪一個是台灣的「國定古蹟」？", options: ["赤崁樓", "101大樓", "高鐵車站", "便利商店"], answer: "赤崁樓" },
+        { id: 175, question: "「全球化」對台灣文化的影響是？", options: ["帶來衝擊但也促進交流", "完全消滅台灣文化", "沒有任何影響", "讓大家都不講中文"], answer: "帶來衝擊但也促進交流" },
+        { id: 176, question: "使用網路查詢資料時，應注意？", options: ["辨識資訊真偽", "全盤接受", "只看標題", "散播假消息"], answer: "辨識資訊真偽" },
+        { id: 177, question: "「著作權」是為了保護？", options: ["創作者的權益", "盜版商的利益", "消費者的錢包", "電腦公司"], answer: "創作者的權益" },
+        { id: 178, question: "參與「公民投票」是行使什麼權利？", options: ["參政權", "生存權", "工作權", "受教育權"], answer: "參政權" },
+        { id: 179, question: "「環保標章」的產品代表？", options: ["低汙染、省資源、可回收", "價格最便宜", "包裝最精美", "是進口貨"], answer: "低汙染、省資源、可回收" },
+        { id: 180, question: "下列哪一個行為有助於節能減碳？", options: ["多搭乘大眾運輸", "冷氣開很強", "出門都開車", "不關燈"], answer: "多搭乘大眾運輸" },
+        { id: 181, question: "「公平貿易」強調的是？", options: ["保障生產者的合理報酬", "壓低成本", "剝削勞工", "壟斷市場"], answer: "保障生產者的合理報酬" },
+        { id: 182, question: "遇到霸凌事件時，旁觀者應該？", options: ["報告老師或尋求協助", "加入霸凌", "假裝沒看到", "拍照上傳"], answer: "報告老師或尋求協助" },
+        { id: 183, question: "「媒體識讀」能力指的是？", options: ["分析與批判媒體訊息的能力", "看電視的時間", "買報紙的能力", "操作電腦的技術"], answer: "分析與批判媒體訊息的能力" },
+        { id: 184, question: "下列哪一個是「非政府組織」（NGO）？", options: ["慈濟基金會", "教育部", "台積電", "台北市政府"], answer: "慈濟基金會" },
+        { id: 185, question: "「人權」的核心價值是？", options: ["尊嚴與平等", "特權與階級", "財富與權力", "服從與控制"], answer: "尊嚴與平等" },
+        { id: 186, question: "台灣的「健保制度」屬於哪一種社會安全？", options: ["社會保險", "社會救助", "社會津貼", "私人保險"], answer: "社會保險" },
+        { id: 187, question: "「多元文化」社會應該具備什麼特質？", options: ["尊重差異", "強迫同化", "種族歧視", "封閉鎖國"], answer: "尊重差異" },
+        { id: 188, question: "下列哪一個是「綠色能源」？", options: ["太陽能", "燃煤", "石油", "天然氣"], answer: "太陽能" },
+        { id: 189, question: "「古蹟活化」的最佳範例是？", options: ["舊倉庫變文創園區", "古蹟變廢墟", "古蹟被拆除", "古蹟變私人豪宅"], answer: "舊倉庫變文創園區" },
+        { id: 190, question: "參與社區公共事務，可以培養？", options: ["公民意識", "自私心態", "仇恨心理", "逃避責任"], answer: "公民意識" },
+        { id: 191, question: "下列哪一個是「無障礙設施」？", options: ["導盲磚", "旋轉門", "高門檻", "狹窄通道"], answer: "導盲磚" },
+        { id: 192, question: "「食品安全」是誰的責任？", options: ["政府、業者與消費者共同把關", "只有政府", "只有老闆", "看運氣"], answer: "政府、業者與消費者共同把關" },
+        { id: 193, question: "遇到火災時，正確的逃生觀念是？", options: ["小火快跑，濃煙關門", "往上跑", "躲在浴室", "搭電梯"], answer: "小火快跑，濃煙關門" },
+        { id: 194, question: "「防災演練」的目的是？", options: ["熟悉避難流程，減少傷亡", "好玩", "不用上課", "嚇唬大家"], answer: "熟悉避難流程，減少傷亡" },
+        { id: 195, question: "下列哪一個是「智慧財產權」？", options: ["專利權", "土地所有權", "投票權", "隱私權"], answer: "專利權" },
+        { id: 196, question: "「網路霸凌」是否觸法？", options: ["是，可能涉及公然侮辱或誹謗", "不是，網路上說話不用負責", "看心情", "只有打人才算"], answer: "是，可能涉及公然侮辱或誹謗" },
+        { id: 197, question: "下列哪一個行為違反「交通規則」？", options: ["闖紅燈", "走斑馬線", "戴安全帽", "禮讓行人"], answer: "闖紅燈" },
+        { id: 198, question: "「國民外交」指的是？", options: ["人民透過交流提升國家形象", "只有總統可以做", "跟外國人吵架", "拒絕外國貨"], answer: "人民透過交流提升國家形象" },
+        { id: 199, question: "台灣的科技產業重鎮是？", options: ["新竹科學園區", "墾丁國家公園", "阿里山", "日月潭"], answer: "新竹科學園區" },
+        { id: 200, question: "身為小學生，我們可以如何愛護家鄉？", options: ["認識在地文化並愛護環境", "隨地亂丟垃圾", "破壞公物", "嘲笑家鄉落後"], answer: "認識在地文化並愛護環境" }
+    ];
 
     let currentQuestions = [];
     let currentQuestionIndex = 0;
     let score = 0;
     let wrongAnswers = [];
     let currentWrongQuestionsForReview = []; 
-    let comboStreak = 0; // 新增連擊計數變數
-    
-    // 闖關模式相關變數
+    let comboStreak = 0; 
     let isStageMode = false;
     const QUESTIONS_PER_STAGE = 20;
 
@@ -869,149 +741,115 @@
     }
 
     function startGame(count, stageMode = false) {
-        initAudio();
-        
-        isStageMode = stageMode;
-        
-        // 為了支援大量題數（因為原題庫只有50題），我們建立一個循環題庫池
-        let questionPool = [...questionBank];
-        while (questionPool.length < count) {
-            questionPool = questionPool.concat(questionBank);
+        try {
+            initAudio();
+            isStageMode = stageMode;
+            if (Array.isArray(count)) {
+                currentQuestions = [...count]; 
+            } else {
+                currentQuestions = shuffleArray([...questionBank]).slice(0, count);
+            }
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            currentWrongQuestionsForReview = []; 
+            comboStreak = 0;
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('results-screen').style.display = 'none';
+            document.getElementById('quiz-area').style.display = 'block';
+            document.getElementById('total-question-num').innerText = currentQuestions.length;
+            document.getElementById('progress-fill').style.backgroundColor = 'var(--accent-color)';
+            updateComboDisplay();
+            renderQuestion();
+        } catch(e) {
+            alert("啟動失敗，請重新整理頁面。錯誤：" + e);
         }
-        
-        // 洗牌並取出指定數量
-        currentQuestions = shuffleArray(questionPool).slice(0, count);
-
-        currentQuestionIndex = 0;
-        score = 0;
-        wrongAnswers = [];
-        currentWrongQuestionsForReview = []; 
-        comboStreak = 0; // 重置連擊
-
-        document.getElementById('start-screen').style.display = 'none';
-        document.getElementById('results-screen').style.display = 'none';
-        document.getElementById('quiz-area').style.display = 'block';
-        document.getElementById('total-question-num').innerText = currentQuestions.length;
-        document.getElementById('mode-badge').style.display = isStageMode ? 'inline-block' : 'none';
-        
-        // 重置進度條樣式
-        document.getElementById('progress-fill').style.backgroundColor = 'var(--accent-color)';
-        updateComboDisplay();
-
-        renderQuestion();
     }
 
     function renderQuestion() {
         const questionData = currentQuestions[currentQuestionIndex];
-        
         document.getElementById('current-question-num').innerText = currentQuestionIndex + 1;
-        const progressPercent = ((currentQuestionIndex) / currentQuestions.length) * 100;
-        document.getElementById('progress-fill').style.width = `${progressPercent}%`;
-
+        document.getElementById('progress-fill').style.width = `${((currentQuestionIndex) / currentQuestions.length) * 100}%`;
         document.getElementById('question-card').innerText = questionData.question;
-
         const optionsContainer = document.getElementById('options-grid');
         optionsContainer.innerHTML = '';
-        
         const shuffledOptions = shuffleArray([...questionData.options]);
-
         shuffledOptions.forEach(option => {
             const btn = document.createElement('div');
             btn.className = 'option-btn';
             btn.innerText = option;
-            btn.onclick = () => checkAnswer(btn, option, questionData.answer, questionData);
+            btn.onclick = () => checkAnswer(btn, option, questionData);
             optionsContainer.appendChild(btn);
         });
-
         document.getElementById('feedback').style.display = 'none';
+        document.getElementById('explanation').style.display = 'none';
         document.getElementById('next-btn').style.display = 'none';
-        
-        const allBtns = document.querySelectorAll('.option-btn');
-        allBtns.forEach(btn => btn.style.pointerEvents = 'auto');
+        document.querySelectorAll('.option-btn').forEach(btn => btn.style.pointerEvents = 'auto');
     }
 
-    function checkAnswer(selectedBtn, selectedOption, correctAnswer, questionData) {
-        const allBtns = document.querySelectorAll('.option-btn');
-        allBtns.forEach(btn => btn.style.pointerEvents = 'none');
-
+    function checkAnswer(selectedBtn, selectedOption, questionData) {
+        document.querySelectorAll('.option-btn').forEach(btn => btn.style.pointerEvents = 'none');
         const feedbackEl = document.getElementById('feedback');
         feedbackEl.style.display = 'block';
+        
+        let correctString = "";
+        if (typeof questionData.answer === 'number') {
+            correctString = questionData.options[questionData.answer];
+        } else {
+            correctString = questionData.answer;
+        }
 
-        if (selectedOption === correctAnswer) {
+        if (selectedOption === correctString) {
             playSound('correct'); 
             selectedBtn.classList.add('correct');
             feedbackEl.className = 'feedback-area feedback-correct';
             feedbackEl.innerText = '★ 答對了！太棒了！';
             score++;
-            
-            // --- 連擊邏輯 ---
             comboStreak++;
             updateProgressBarColor();
             updateComboDisplay();
-            // ----------------
-
         } else {
             playSound('wrong'); 
             selectedBtn.classList.add('wrong');
-            allBtns.forEach(btn => {
-                if (btn.innerText === correctAnswer) {
-                    btn.classList.add('correct');
-                }
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                if (btn.innerText === correctString) btn.classList.add('correct');
             });
             feedbackEl.className = 'feedback-area feedback-wrong';
-            // 這裡顯示正確答案，如果題目有詳解，可以考慮之後在複習區顯示
-            feedbackEl.innerText = `X 答錯了。正確答案是：${correctAnswer}`;
-            
-            wrongAnswers.push({
-                index: currentQuestionIndex + 1,
-                question: questionData.question,
-                yourAnswer: selectedOption,
-                correctAnswer: correctAnswer,
-                explanation: questionData.explanation // 保存詳解
-            });
-            
+            feedbackEl.innerText = `X 答錯了。正確答案是：${correctString}`;
+            wrongAnswers.push({ index: currentQuestionIndex + 1, question: questionData.question, yourAnswer: selectedOption, correctAnswer: correctString });
             currentWrongQuestionsForReview.push(questionData);
-
-            // --- 連擊中斷邏輯 ---
             comboStreak = 0;
-            updateProgressBarColor(); // 變回綠色
+            updateProgressBarColor();
             updateComboDisplay();
-            // --------------------
         }
-
+        
+        if (questionData.explanation) {
+            const expEl = document.getElementById('explanation');
+            expEl.style.display = 'block';
+            expEl.innerHTML = `<strong>💡 解析：</strong>${questionData.explanation}`;
+        }
         document.getElementById('next-btn').style.display = 'block';
     }
     
-    // 更新進度條顏色
     function updateProgressBarColor() {
         const fill = document.getElementById('progress-fill');
-        if (comboStreak >= 20) {
-            fill.style.backgroundColor = '#1E90FF'; // 鑽石藍
-        } else if (comboStreak >= 10) {
-            fill.style.backgroundColor = '#DC143C'; // 熱血紅
-        } else if (comboStreak >= 5) {
-            fill.style.backgroundColor = '#FFD700'; // 金黃色
-        } else {
-            fill.style.backgroundColor = 'var(--accent-color)'; // 預設綠色
-        }
+        if (comboStreak >= 20) fill.style.backgroundColor = '#1E90FF';
+        else if (comboStreak >= 10) fill.style.backgroundColor = '#DC143C';
+        else if (comboStreak >= 5) fill.style.backgroundColor = '#FFD700';
+        else fill.style.backgroundColor = 'var(--accent-color)';
     }
 
-    // 更新連擊文字顯示
     function updateComboDisplay() {
         const display = document.getElementById('combo-display');
         if (comboStreak >= 2) {
             display.innerText = `🔥 連對 ${comboStreak} 題！`;
             display.style.opacity = 1;
-            // 簡單的縮放動畫
             display.style.transform = "scale(1.2)";
             setTimeout(() => display.style.transform = "scale(1)", 200);
-            
-            // 根據連擊數改變文字顏色
-             if (comboStreak >= 20) display.style.color = '#1E90FF';
-             else if (comboStreak >= 10) display.style.color = '#DC143C';
-             else if (comboStreak >= 5) display.style.color = '#FFD700';
-             else display.style.color = '#FF8C00';
-
+            if (comboStreak >= 20) display.style.color = '#1E90FF';
+            else if (comboStreak >= 10) display.style.color = '#DC143C';
+            else if (comboStreak >= 5) display.style.color = '#FFD700';
+            else display.style.color = '#FF8C00';
         } else {
             display.style.opacity = 0;
         }
@@ -1019,26 +857,17 @@
 
     function nextQuestion() {
         currentQuestionIndex++;
-        
         if (isStageMode && currentQuestionIndex > 0 && currentQuestionIndex < currentQuestions.length && currentQuestionIndex % QUESTIONS_PER_STAGE === 0) {
             showStageClear();
             return;
         }
-
-        if (currentQuestionIndex < currentQuestions.length) {
-            renderQuestion();
-        } else {
-            showResults();
-        }
+        if (currentQuestionIndex < currentQuestions.length) renderQuestion();
+        else showResults();
     }
     
     function showStageClear() {
         document.getElementById('stage-modal').style.display = 'flex';
-        confetti({
-            particleCount: 100,
-            spread: 70,
-            origin: { y: 0.6 }
-        });
+        triggerConfetti();
     }
 
     function continueStage() {
@@ -1047,10 +876,7 @@
     }
     
     function startReviewMode() {
-        if (currentWrongQuestionsForReview.length === 0) {
-            alert("沒有錯題可以複習喔！");
-            return;
-        }
+        if (currentWrongQuestionsForReview.length === 0) { alert("沒有錯題可以複習喔！"); return; }
         const reviewQuestions = shuffleArray([...currentWrongQuestionsForReview]);
         document.getElementById('scope-name').innerText = "錯題大複習 (加油！)";
         startGame(reviewQuestions, false); 
@@ -1059,79 +885,27 @@
     function showResults() {
         document.getElementById('quiz-area').style.display = 'none';
         document.getElementById('results-screen').style.display = 'block';
-        
         const finalScoreEl = document.getElementById('final-score');
         finalScoreEl.innerText = score;
-
         const total = currentQuestions.length;
         const percentage = (score / total) * 100;
         let comment = '';
-
         const reviewBtn = document.getElementById('review-wrong-btn');
-        if (currentWrongQuestionsForReview.length > 0) {
-            reviewBtn.style.display = 'inline-block';
-        } else {
-            reviewBtn.style.display = 'none';
-        }
+        if (currentWrongQuestionsForReview.length > 0) reviewBtn.style.display = 'inline-block';
+        else reviewBtn.style.display = 'none';
 
         if (percentage === 100) {
             comment = "太神啦！全部答對！完美的表現！🏆";
-            const duration = 3000;
-            const end = Date.now() + duration;
-
-            (function frame() {
-                confetti({
-                    particleCount: 5,
-                    angle: 60,
-                    spread: 55,
-                    origin: { x: 0 }
-                });
-                confetti({
-                    particleCount: 5,
-                    angle: 120,
-                    spread: 55,
-                    origin: { x: 1 }
-                });
-                if (Date.now() < end) {
-                    requestAnimationFrame(frame);
-                }
-            }());
+            triggerConfetti();
         } else if (percentage >= 80) {
             comment = "非常優秀！六號叔叔為你驕傲！✨";
-            confetti({
-                particleCount: 150,
-                spread: 70,
-                origin: { y: 0.6 }
-            });
+            triggerConfetti();
         } else if (percentage >= 60) {
             comment = "還不錯喔！再複習一下會更強！📚";
         } else {
             comment = "別灰心，多看幾次解析卷再來挑戰！💪";
         }
-
         document.getElementById('comment').innerText = comment;
-
-        const reviewArea = document.getElementById('review-area');
-        const reviewList = document.getElementById('review-list');
-        reviewList.innerHTML = '';
-
-        if (wrongAnswers.length > 0) {
-            reviewArea.style.display = 'block';
-            wrongAnswers.forEach(item => {
-                const div = document.createElement('div');
-                div.className = 'review-item';
-                // 這裡加入了詳解的顯示
-                div.innerHTML = `
-                    <p style="margin:5px 0;"><strong>第 ${item.index} 題：</strong>${item.question}</p>
-                    <p style="margin:5px 0; color:#dc3545;">你的答案：${item.yourAnswer}</p>
-                    <p style="margin:5px 0; color:#28a745;">正確答案：${item.correctAnswer}</p>
-                    <p style="margin:5px 0; font-size: 14px; color: #666; background: #fff3cd; padding: 5px; border-radius: 4px;">解析：${item.explanation}</p>
-                `;
-                reviewList.appendChild(div);
-            });
-        } else {
-            reviewArea.style.display = 'none';
-        }
     }
 </script>
 
